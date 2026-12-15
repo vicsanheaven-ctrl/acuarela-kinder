@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OK-Kinder | Plataforma de Gestión para Jardines</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0284C7">
+  <link rel="icon" type="image/png" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root { --primary: #0284C7; --secondary: #F59E0B; --bg: #F1F5F9; --text: #1E293B; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); }
+    h1, h2, h3, .font-heading { font-family: 'Nunito', sans-serif; }
+    .bg-primary { background-color: var(--primary); }
+    .text-primary { color: var(--primary); }
+    .nav-btn.active, .subtab-btn.active { background-color: var(--primary); color: #ffffff; }
+    .nav-btn.active span { color: #ffffff; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg"></div>
+
+  <!-- ==================== LOGIN ==================== -->
+  <div id="pantallaLogin" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 via-white to-amber-50">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center font-heading font-black text-3xl shadow-md">OK</div>
+        <h1 class="text-2xl font-extrabold text-slate-800">OK-Kinder</h1>
+        <p class="text-sm text-slate-500">Acceso para Directora, Docentes y Familiares</p>
+      </div>
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-sm font-bold">
+        <button id="tabIngresar" onclick="cambiarModoAuth('login')" class="py-2 rounded-lg bg-white text-slate-800 shadow-sm">Iniciar Sesión</button>
+        <button id="tabRegistro" onclick="cambiarModoAuth('registro')" class="py-2 rounded-lg text-slate-500">Crear Cuenta</button>
+      </div>
+      <form onsubmit="manejarAuth(event)" class="space-y-4">
+        <div id="campoNombreRegistro" class="hidden">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nombre completo</label>
+          <input type="text" id="authNombre" placeholder="Ej: Ana María López" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Correo electrónico</label>
+          <input type="email" id="authEmail" required placeholder="tucorreo@gmail.com" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+        <button type="submit" id="btnAuthSubmit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow-sm hover:opacity-95 transition">Entrar a OK-Kinder</button>
+      </form>
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-xs text-slate-400 font-semibold">o continúa con</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+      <button onclick="loginConGoogle()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm flex items-center justify-center gap-2.5 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.8-.4-2.8s.2-2 .4-2.8L1.6 6.4C.6 8.1 0 10 0 12s.6 3.9 1.6 5.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+        Iniciar con Google
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== APP PRINCIPAL ==================== -->
+  <div id="pantallaApp" class="hidden min-h-screen flex flex-col md:flex-row">
+
+    <!-- MENÚ LATERAL -->
+    <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col shrink-0">
+      <div class="p-5 flex flex-col items-center border-b border-slate-100">
+        <div class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center font-heading font-black text-2xl shadow-sm">OK</div>
+        <h1 class="font-heading font-extrabold text-lg text-slate-800 mt-2">OK-Kinder</h1>
+      </div>
+
+      <div class="p-3">
+        <input type="text" id="filtroMenu" oninput="filtrarMenu()" placeholder="... Filtrar menú" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500">
+      </div>
+
+      <nav id="menuNav" class="px-3 pb-4 flex md:flex-col gap-1 overflow-x-auto md:overflow-visible flex-1">
+        <button onclick="mostrarSeccion('tablero')" data-sec="tablero" data-roles="Directora,Docente,Familiar" class="nav-btn active flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>⊞</span> Tablero</button>
+        <button onclick="mostrarSeccion('dashboard')" data-sec="dashboard" data-roles="Directora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📊</span> Dashboard Directora</button>
+        <button onclick="mostrarSeccion('mensajeria')" data-sec="mensajeria" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+          <span>✉️</span> Mensajería <span id="badgeMensajes" class="ml-auto hidden bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="mostrarSeccion('pendientes')" data-sec="pendientes" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>⏳</span> <span id="lblMenuPendientes">Pendientes y Pagos</span></button>
+        <button onclick="mostrarSeccion('matricula')" data-sec="matricula" data-roles="Directora,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📂</span> Papeles de Matrícula</button>
+        <button onclick="mostrarSeccion('circulares')" data-sec="circulares" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📢</span> Circulares</button>
+        <button onclick="mostrarSeccion('familia')" data-sec="familia" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>🏡</span> Jardín y Familia</button>
+        <button onclick="mostrarSeccion('seguimientos')" data-sec="seguimientos" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📝</span> Seguimientos</button>
+        <button onclick="mostrarSeccion('archivos')" data-sec="archivos" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📁</span> Archivos Generales</button>
+        <button onclick="mostrarSeccion('asistencia')" data-sec="asistencia" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📋</span> Planillas y Asistencia</button>
+        <button onclick="mostrarSeccion('admisiones')" data-sec="admisiones" data-roles="Directora,Docente" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>👧</span> <span id="lblMenuAlumnos">Alumnos y Carga Excel</span></button>
+        <button onclick="mostrarSeccion('usuarios')" data-sec="usuarios" data-roles="Directora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>🔐</span> Maestras y Usuarios</button>
+        <button onclick="mostrarSeccion('alertas')" data-sec="alertas" data-roles="Directora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>⚙️</span> Configuración y Alertas</button>
+        <button onclick="mostrarSeccion('perfil')" data-sec="perfil" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>👤</span> Mi Perfil</button>
+      </nav>
+    </aside>
+
+    <!-- COLUMNA DERECHA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-white border-b border-slate-200 px-4 md:px-6 pt-3 flex items-center justify-between gap-3">
+        <div class="bg-primary text-white px-4 py-2.5 rounded-t-xl flex items-center gap-3 shadow-sm">
+          <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm" id="avatarInicial">U</div>
+          <div class="leading-tight">
+            <div id="topNombreUsuario" class="text-sm font-bold truncate max-w-[240px]">Usuario</div>
+            <div id="topRolUsuario" class="text-[11px] text-sky-100">rol</div>
+          </div>
+        </div>
+        <div class="pb-2">
+          <button onclick="cerrarSesion()" class="px-3.5 py-1.5 rounded-lg border border-slate-200 hover:bg-rose-50 hover:text-rose-600 text-xs font-bold text-slate-600 transition">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- ==================== 1. TABLERO ==================== -->
+        <section id="sec-tablero" class="seccion space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-100">
+              <h2 class="text-lg font-extrabold text-slate-800">Bandeja de entrada</h2>
+              <p class="text-xs text-slate-400">Vista previa de los últimos 5 mensajes</p>
+            </div>
+            <div id="previewMensajes" class="divide-y divide-slate-100"></div>
+            <div class="p-4 bg-slate-50/70 border-t border-slate-100 flex flex-wrap gap-2">
+              <button onclick="mostrarSeccion('mensajeria')" class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold hover:opacity-95">Ver todas</button>
+              <button onclick="irARedactar()" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-50">Redactar mensaje</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex justify-between items-center mb-3">
+                <h2 class="text-lg font-extrabold text-slate-800">Pendientes</h2>
+                <button onclick="mostrarSeccion('pendientes')" class="text-xs font-bold text-primary hover:underline">Ver todo</button>
+              </div>
+              <div id="tableroPendientes" class="space-y-2.5 text-sm"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <div class="flex justify-between items-center mb-3">
+                <h2 class="text-lg font-extrabold text-slate-800">Seguimientos</h2>
+                <button onclick="mostrarSeccion('seguimientos')" class="px-3.5 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">Agregar</button>
+              </div>
+              <p class="text-xs text-slate-500 mb-3">Faltas, novedades pedagógicas y PQRS.</p>
+              <div id="tableroSeguimientos" class="space-y-2 text-sm"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-800 mb-3">Archivos generales</h2>
+                <div id="tableroArchivos" class="space-y-2.5"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <button onclick="mostrarSeccion('archivos')" class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-bold">Ver más</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-800 mb-3">Maestra representante del curso</h2>
+                <div id="tableroMaestra" class="space-y-3"></div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+                <span class="text-xs text-slate-400">Directora de grupo / apoyo</span>
+                <button onclick="irARedactar('Docente')" class="px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">Escribir mensaje</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. DASHBOARD DIRECTORA ==================== -->
+        <section id="sec-dashboard" class="seccion hidden space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-800">Dashboard Directora</h2>
+              <p class="text-sm text-slate-500">Ingresos, gastos, procesos administrativos y cartera con mora</p>
+            </div>
+            <button onclick="mostrarSeccion('alertas')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">⚙️ Configurar mora y alertas</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Ingresos</p><p id="dashIngresos" class="text-2xl font-heading font-black text-emerald-600 mt-1">$0</p></div>
+            <div class="bg-white p-5 rounded-2xl border shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Gastos</p><p id="dashGastos" class="text-2xl font-heading font-black text-rose-600 mt-1">$0</p></div>
+            <div class="bg-white p-5 rounded-2xl border shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Balance Neto</p><p id="dashBalance" class="text-2xl font-heading font-black text-slate-800 mt-1">$0</p></div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-base text-slate-800">Avance de Procesos</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border"><div class="flex justify-between text-xs font-bold mb-1"><span>Recolección datos</span><span id="pctRecoleccion">0%</span></div><div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div id="barRecoleccion" class="bg-sky-500 h-full" style="width:0%"></div></div><p id="txtRecoleccion" class="text-[11px] text-slate-500 mt-1">0 de 0</p></div>
+              <div class="p-4 rounded-xl bg-slate-50 border"><div class="flex justify-between text-xs font-bold mb-1"><span>Actualización datos</span><span id="pctActualizacion">0%</span></div><div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div id="barActualizacion" class="bg-amber-500 h-full" style="width:0%"></div></div><p id="txtActualizacion" class="text-[11px] text-slate-500 mt-1">0 de 0</p></div>
+              <div class="p-4 rounded-xl bg-slate-50 border"><div class="flex justify-between text-xs font-bold mb-1"><span>Matrículas (Papeles OK)</span><span id="pctMatriculas">0%</span></div><div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden"><div id="barMatriculas" class="bg-emerald-500 h-full" style="width:0%"></div></div><p id="txtMatriculas" class="text-[11px] text-slate-500 mt-1">0 de 0</p></div>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border shadow-sm overflow-hidden">
+            <div class="p-5 border-b flex flex-wrap justify-between items-center gap-3">
+              <div><h3 class="font-heading font-bold text-base text-slate-800">Control de Pagos</h3><p id="infoReglaMora" class="text-xs text-slate-500"></p></div>
+              <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+                <button onclick="setFiltroPagoDash('Todos')" id="fpTodos" class="px-3 py-1.5 rounded-lg bg-white shadow-sm">Todos</button>
+                <button onclick="setFiltroPagoDash('Al día')" id="fpAlDia" class="px-3 py-1.5 rounded-lg text-slate-600">Pagaron</button>
+                <button onclick="setFiltroPagoDash('Pendiente')" id="fpPendiente" class="px-3 py-1.5 rounded-lg text-slate-600">Pendientes</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Estudiante</th><th class="p-4">Base</th><th class="p-4">Mora</th><th class="p-4">Total</th><th class="p-4">Estado</th><th class="p-4 text-right">Acción</th></tr></thead><tbody id="tablaDashPagos" class="divide-y divide-slate-100"></tbody></table></div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-base text-slate-800">Registrar Gasto</h3>
+            <form onsubmit="guardarGasto(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input type="text" id="gastoConcepto" required placeholder="Concepto" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm">
+              <select id="gastoCat" class="border rounded-xl px-3 py-2 text-sm"><option>Nómina</option><option>Arriendo</option><option>Servicios</option><option>Alimentación</option><option>Materiales</option></select>
+              <input type="number" id="gastoMonto" required placeholder="Valor COP" class="border rounded-xl px-3 py-2 text-sm">
+              <div class="sm:col-span-4 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">+ Registrar Gasto</button></div>
+            </form>
+            <div id="listaGastosDash" class="divide-y divide-slate-100 text-sm"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. MENSAJERÍA ==================== -->
+        <section id="sec-mensajeria" class="seccion hidden space-y-6">
+          <h2 class="text-2xl font-extrabold text-slate-800">Mensajería</h2>
+          <form id="formMensaje" onsubmit="enviarMensaje(event)" class="bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Para *</label><select id="msgDestinatario" required class="w-full border rounded-xl px-3 py-2 text-sm"><option value="Directora">Directora</option><option value="Docente">Docente</option><option value="Familiar">Familiar</option><option value="Todos">Todos</option></select></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Correo destinatario</label><input type="email" id="msgEmailDest" placeholder="correo@ejemplo.com" class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Estudiante</label><input type="text" id="msgEstudiante" placeholder="General o nombre" class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+            <div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">Asunto *</label><input type="text" id="msgAsunto" required placeholder="Asunto" class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+            <div class="sm:col-span-3"><label class="block text-xs font-bold text-slate-600 mb-1">Mensaje *</label><textarea id="msgContenido" required rows="3" placeholder="Escribe tu mensaje..." class="w-full border rounded-xl px-3 py-2 text-sm"></textarea></div>
+            <div class="sm:col-span-3 flex justify-end"><button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-sm hover:opacity-95">Enviar</button></div>
+          </form>
+          <div id="listaMensajes" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== 4. PENDIENTES Y PAGOS ==================== -->
+        <section id="sec-pendientes" class="seccion hidden space-y-6">
+          <h2 id="tituloPendientes" class="text-2xl font-extrabold text-slate-800">Pendientes y Pagos</h2>
+          <div id="bloquePagosPendientes" class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div><h3 class="font-heading font-bold text-lg text-slate-800">Pagos Pendientes</h3><p class="text-xs text-slate-500">Paga en línea por PSE / Wompi o mediante QR / Transferencia.</p></div>
+              <span id="badgeAlertaHora" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">🔔 Alerta diaria</span>
+            </div>
+            <div id="listaPagosPendientesQR" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <form onsubmit="guardarActividad(event)" class="solo-docente bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="lg:col-span-4"><h3 class="font-heading font-bold text-slate-800">Publicar Tarea, Trabajo o Actividad</h3></div>
+            <select id="actTipo" class="border rounded-xl px-3 py-2 text-sm"><option value="Tarea Pendiente">Tarea Pendiente</option><option value="Actividad Futura">Actividad Futura</option><option value="Nota / Trabajo">Nota / Trabajo</option><option value="Programa Académico">Programa Académico</option></select>
+            <select id="actNivel" class="select-curso-docente border rounded-xl px-3 py-2 text-sm"></select>
+            <input type="text" id="actTitulo" required placeholder="Título *" class="lg:col-span-2 border rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="actDesc" placeholder="Descripción" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm">
+            <input type="date" id="actFecha" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="file" id="actArchivo" accept=".pdf,.doc,.docx,image/*" class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+            <div class="sm:col-span-2 lg:col-span-4 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Publicar</button></div>
+          </form>
+          <div id="gridActividades" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== 4B. PAPELES DE MATRÍCULA (NUEVO) ==================== -->
+        <section id="sec-matricula" class="seccion hidden space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Papeles de Matrícula y Validación</h2>
+            <p class="text-sm text-slate-500">Sube los 5 documentos obligatorios en PDF o foto. Cuando la Directora apruebe los 5, la matrícula queda completa automáticamente.</p>
+          </div>
+
+          <!-- Formulario Subir Documento -->
+          <form onsubmit="subirDocumentoMatricula(event)" class="bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Estudiante *</label>
+              <select id="matEstSelect" required class="w-full border rounded-xl px-3 py-2 text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tipo de documento *</label>
+              <select id="matTipoDoc" required class="w-full border rounded-xl px-3 py-2 text-sm">
+                <option value="Registro Civil de Nacimiento">1. Registro Civil de Nacimiento</option>
+                <option value="Carné de Vacunas">2. Carné de Vacunas al día</option>
+                <option value="Certificado EPS">3. Certificado de afiliación a EPS</option>
+                <option value="Cédula Acudiente">4. Cédula de padres / acudiente</option>
+                <option value="Contrato y Foto">5. Contrato de matrícula / Foto</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Archivo (PDF o Foto) *</label>
+              <input type="file" id="matArchivo" accept=".pdf,image/*" required class="w-full border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+            </div>
+            <div class="sm:col-span-3 flex justify-end">
+              <button type="submit" id="btnSubirMat" class="px-6 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm hover:opacity-95">📎 Subir Documento</button>
+            </div>
+          </form>
+
+          <!-- Progreso por Estudiante (Checklist de los 5 papeles) -->
+          <div id="gridCarpetasMatricula" class="space-y-4"></div>
+        </section>
+
+        <!-- ==================== 5. CIRCULARES ==================== -->
+        <section id="sec-circulares" class="seccion hidden space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Circulares y Autorizaciones</h2>
+            <p class="text-sm text-slate-500">Sube circulares en PDF o texto con registro de lectura y autorización.</p>
+          </div>
+          <form onsubmit="guardarCircular(event)" class="solo-docente bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="text" id="cirTitulo" required placeholder="Título de la circular *" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm">
+            <select id="cirNivel" class="select-curso-docente border rounded-xl px-3 py-2 text-sm"></select>
+            <textarea id="cirContenido" rows="2" placeholder="Resumen o mensaje (opcional si adjuntas PDF)..." class="sm:col-span-3 border rounded-xl px-3 py-2 text-sm"></textarea>
+            <div class="sm:col-span-3">
+              <label class="block text-xs font-bold text-slate-600 mb-1">📎 Adjuntar Circular en PDF o Imagen</label>
+              <input type="file" id="cirArchivo" accept=".pdf,image/*" class="w-full border border-dashed border-sky-300 bg-sky-50/40 rounded-xl p-2.5 text-xs">
+            </div>
+            <div class="sm:col-span-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-4 text-xs font-bold text-slate-600">
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cirReqAuth" class="accent-sky-600"> Requiere autorización</label>
+                <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="cirAlerta" checked class="accent-amber-500"> Alerta diaria hasta leer</label>
+              </div>
+              <button type="submit" id="btnPubCircular" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Publicar Circular</button>
+            </div>
+          </form>
+          <div id="listaCirculares" class="space-y-4"></div>
+        </section>
+
+        <!-- ==================== 6. JARDÍN Y FAMILIA ==================== -->
+        <section id="sec-familia" class="seccion hidden space-y-6">
+          <h2 class="text-2xl font-extrabold text-slate-800">Jardín y Familia</h2>
+          <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border shadow-sm">
+            <button onclick="mostrarSubtab('minuta')" data-sub="minuta" class="subtab-btn active px-4 py-2 rounded-xl text-xs font-bold text-slate-600">🍽️ Minuta Semanal</button>
+            <button onclick="mostrarSubtab('album')" data-sub="album" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">📸 Álbum Evidencias</button>
+            <button onclick="mostrarSubtab('autorizados')" data-sub="autorizados" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">🛡️ Autorizados Recoger</button>
+            <button onclick="mostrarSubtab('certificados')" data-sub="certificados" id="tabBtnCertificados" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">📜 Certificados</button>
+            <button onclick="mostrarSubtab('medicamentos')" data-sub="medicamentos" id="tabBtnMedicamentos" class="hidden subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">💊 Medicamentos</button>
+          </div>
+
+          <div id="sub-minuta" class="subtab-panel space-y-4">
+            <form onsubmit="guardarMinuta(event)" class="solo-admin bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="minDia" class="border rounded-xl px-3 py-2 text-sm font-bold"><option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option></select>
+              <input type="text" id="minDesayuno" placeholder="Desayuno" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="minAlmuerzo" placeholder="Almuerzo" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="minOnces" placeholder="Onces" class="border rounded-xl px-3 py-2 text-sm">
+              <div class="sm:col-span-4 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Guardar Día</button></div>
+            </form>
+            <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Día</th><th class="p-4">Desayuno</th><th class="p-4">Almuerzo</th><th class="p-4">Onces</th></tr></thead><tbody id="tablaMinuta" class="divide-y divide-slate-100"></tbody></table></div>
+          </div>
+
+          <div id="sub-album" class="subtab-panel hidden space-y-4">
+            <form onsubmit="guardarAlbum(event)" class="solo-docente bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <input type="text" id="albTitulo" required placeholder="Título del taller *" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm">
+              <select id="albNivel" class="select-curso-docente border rounded-xl px-3 py-2 text-sm"></select>
+              <input type="file" id="albArchivo" accept="image/*" required class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+              <input type="text" id="albDesc" placeholder="Descripción breve" class="sm:col-span-3 border rounded-xl px-3 py-2 text-sm">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">+ Subir Foto</button>
+            </form>
+            <div id="gridAlbum" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <div id="sub-autorizados" class="subtab-panel hidden space-y-4">
+            <form onsubmit="guardarAutorizado(event)" class="bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="text" id="autEstudiante" required placeholder="Nombre del niño(a) *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="autNombre" required placeholder="Persona autorizada *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="autParentesco" required placeholder="Parentesco *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="autDoc" required placeholder="Número de cédula *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="autTel" placeholder="Teléfono" class="border rounded-xl px-3 py-2 text-sm">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">+ Registrar</button>
+            </form>
+            <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto"><table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Niño(a)</th><th class="p-4">Autorizado</th><th class="p-4">Parentesco</th><th class="p-4">Documento</th><th class="p-4">Teléfono</th><th class="p-4 text-right">Acción</th></tr></thead><tbody id="tablaAutorizados" class="divide-y divide-slate-100"></tbody></table></div>
+          </div>
+
+          <div id="sub-certificados" class="subtab-panel hidden space-y-4">
+            <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4"><h3 class="font-heading font-bold text-slate-800">Generar Certificados</h3><div id="listaCertificados" class="divide-y divide-slate-100"></div></div>
+          </div>
+
+          <div id="sub-medicamentos" class="subtab-panel hidden space-y-4">
+            <form onsubmit="guardarMedicamento(event)" class="bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" id="medEst" required placeholder="Nombre niño(a) *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="medNombre" required placeholder="Medicamento *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="medDosis" required placeholder="Dosis y horario *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="medObs" placeholder="Observaciones" class="border rounded-xl px-3 py-2 text-sm">
+              <div class="sm:col-span-2 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Autorizar Medicamento</button></div>
+            </form>
+            <div id="listaMedicamentos" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. SEGUIMIENTOS ==================== -->
+        <section id="sec-seguimientos" class="seccion hidden space-y-6">
+          <h2 class="text-2xl font-extrabold text-slate-800">Seguimientos</h2>
+          <form onsubmit="guardarSeguimiento(event)" class="bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="text" id="segEstudiante" required placeholder="Estudiante *" class="border rounded-xl px-3 py-2 text-sm">
+            <select id="segTipo" class="border rounded-xl px-3 py-2 text-sm"><option value="Falta / Disciplina">Falta / Disciplina</option><option value="Seguimiento Pedagógico">Seguimiento Pedagógico</option><option value="PQRS">PQRS</option></select>
+            <select id="segEstado" class="border rounded-xl px-3 py-2 text-sm"><option value="Abierto">Abierto</option><option value="En proceso">En proceso</option><option value="Cerrado">Cerrado</option></select>
+            <textarea id="segDesc" required rows="2" placeholder="Descripción *" class="sm:col-span-3 border rounded-xl px-3 py-2 text-sm"></textarea>
+            <div class="sm:col-span-3 flex justify-end"><button type="submit" class="px-6 py-2 rounded-xl bg-primary text-white text-xs font-bold">Guardar</button></div>
+          </form>
+          <div id="listaSeguimientos" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== 8. ARCHIVOS GENERALES ==================== -->
+        <section id="sec-archivos" class="seccion hidden space-y-6">
+          <h2 class="text-2xl font-extrabold text-slate-800">Archivos Generales</h2>
+          <form onsubmit="guardarArchivo(event)" class="solo-admin bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="text" id="arcTitulo" required placeholder="Ej: Manual de Convivencia *" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="arcDesc" placeholder="Breve descripción" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="file" id="arcArchivo" accept=".pdf,.doc,.docx,image/*" required class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+            <div class="sm:col-span-3 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">+ Subir Archivo</button></div>
+          </form>
+          <div id="listaArchivos" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== 9. PLANILLAS Y ASISTENCIA ==================== -->
+        <section id="sec-asistencia" class="seccion hidden space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <h2 class="text-2xl font-extrabold text-slate-800">Planillas y Asistencia</h2>
+            <div class="flex gap-2">
+              <input type="date" id="fechaAsistencia" onchange="cargarAsistencia()" class="border bg-white rounded-xl px-3 py-1.5 text-sm font-semibold">
+              <button onclick="exportarPlanillaExcel()" class="solo-docente px-3.5 py-1.5 rounded-xl bg-white border text-xs font-bold">Exportar Excel</button>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto">
+            <table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Estudiante</th><th class="p-4">Asistencia</th><th class="p-4">Alimentación</th><th class="p-4">Siesta</th><th class="p-4">Observación</th><th class="p-4 text-right solo-docente">Guardar</th></tr></thead><tbody id="tablaAsistencia" class="divide-y divide-slate-100"></tbody></table>
+          </div>
+        </section>
+
+        <!-- ==================== 10. ALUMNOS ==================== -->
+        <section id="sec-admisiones" class="seccion hidden space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 id="tituloAlumnos" class="text-2xl font-extrabold text-slate-800">Alumnos y Carga Masiva Excel</h2>
+              <p id="subtituloAlumnos" class="text-xs text-slate-500">Sube tu Excel completo con el grado/curso en la columna final. Crea alumnos, autoriza padres y envía correos de bienvenida automáticamente.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="descargarPlantillaExcel()" class="solo-admin px-3.5 py-2 rounded-xl bg-white border text-xs font-bold">📄 Plantilla Alumnos</button>
+              <label class="solo-admin px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer shadow-sm">
+                📥 Subir Excel Alumnos
+                <input type="file" accept=".xlsx,.xls,.csv" onchange="importarExcel(event)" class="hidden" />
+              </label>
+              <button onclick="document.getElementById('formEstudiante').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">+ Nuevo Alumno</button>
+            </div>
+          </div>
+
+          <form id="formEstudiante" onsubmit="guardarEstudiante(event)" class="hidden bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <input type="text" id="estNombre" required placeholder="Nombre niño(a) *" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="estAcudiente" required placeholder="Nombre Acudiente *" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="email" id="estEmail" placeholder="Correo Acudiente" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="estTelefono" placeholder="Teléfono" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="estAlergias" placeholder="Alergias / Notas médicas o pedagógicas" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="number" id="estPension" value="250000" placeholder="Valor Pensión COP" class="solo-admin border rounded-xl px-3 py-2 text-sm">
+            <select id="estNivel" class="select-curso-docente border rounded-xl px-3 py-2 text-sm font-bold"></select>
+            <div class="sm:col-span-3 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Guardar Alumno</button></div>
+          </form>
+
+          <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                <tr>
+                  <th class="p-4">Estudiante y Curso</th>
+                  <th class="p-4">Acudiente</th>
+                  <th class="p-4">Alergias / Información</th>
+                  <th class="p-4 text-center solo-admin">Procesos (Dat / Act / Mat)</th>
+                  <th class="p-4 text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tablaEstudiantes" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== 11. MAESTRAS Y USUARIOS ==================== -->
+        <section id="sec-usuarios" class="seccion hidden space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-800">Maestras y Usuarios</h2>
+              <p class="text-xs text-slate-500">Sube tu Excel de maestras (envía bienvenida automática) o usa el botón <strong>Enviar acceso</strong> en cada fila.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="descargarPlantillaMaestras()" class="px-3.5 py-2 rounded-xl bg-white border text-xs font-bold">📄 Plantilla Maestras</button>
+              <label class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer shadow-sm">
+                📥 Subir Excel Maestras
+                <input type="file" accept=".xlsx,.xls,.csv" onchange="importarExcelMaestras(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <form onsubmit="guardarUsuarioRol(event)" class="bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <input type="text" id="usrNombre" required placeholder="Nombre completo *" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="email" id="usrEmail" required placeholder="Correo *" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="usrTel" placeholder="Teléfono" class="border rounded-xl px-3 py-2 text-sm">
+            <select id="usrRol" class="border rounded-xl px-3 py-2 text-sm"><option value="Docente">Docente (Maestra)</option><option value="Familiar">Familiar</option><option value="Directora">Directora</option></select>
+            <select id="usrEstudiante" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm"></select>
+            <div class="sm:col-span-2 lg:col-span-3 bg-slate-50 p-3.5 rounded-xl border">
+              <p class="text-xs font-bold text-slate-600 mb-2">Curso(s) asignados (marca varios si es maestra de apoyo):</p>
+              <div class="flex flex-wrap gap-4 text-xs font-semibold text-slate-700">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="chkCursoUsr accent-sky-600" value="Párvulos"> Párvulos</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="chkCursoUsr accent-sky-600" value="Prejardín"> Prejardín</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="chkCursoUsr accent-sky-600" value="Jardín"> Jardín</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="chkCursoUsr accent-sky-600" value="Transición"> Transición</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="chkCursoUsr accent-amber-500" value="Todos"> Todos los cursos</label>
+              </div>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3 flex justify-end"><button type="submit" class="px-6 py-2 rounded-xl bg-primary text-white text-xs font-bold">Guardar Usuario</button></div>
+          </form>
+
+          <div class="bg-white rounded-2xl border shadow-sm overflow-x-auto">
+            <table class="w-full text-left text-sm"><thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-4">Nombre</th><th class="p-4">Correo / Tel</th><th class="p-4">Rol</th><th class="p-4">Curso(s) / Niño</th><th class="p-4 text-right">Acciones</th></tr></thead><tbody id="tablaUsuarios" class="divide-y divide-slate-100"></tbody></table>
+          </div>
+        </section>
+
+        <!-- ==================== 12. CONFIGURACIÓN Y ALERTAS ==================== -->
+        <section id="sec-alertas" class="seccion hidden space-y-6">
+          <h2 class="text-2xl font-extrabold text-slate-800">Configuración del Jardín, Mora y Alertas</h2>
+          <form onsubmit="guardarConfigAlertas(event)" class="bg-white p-6 rounded-2xl border shadow-sm max-w-2xl space-y-4">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-sky-50 border border-sky-200">
+              <div><p class="font-bold text-sm text-sky-900">💊 Activar módulo de Medicamentos</p><p class="text-xs text-sky-700">Opcional para todo el jardín.</p></div>
+              <input type="checkbox" id="cfgModuloMed" class="w-5 h-5 accent-sky-600">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">Día límite de pago (1-28)</label><input type="number" id="cfgDiaLimite" min="1" max="28" value="5" class="w-full border rounded-xl px-3 py-2 text-sm font-bold"></div>
+              <div><label class="block text-xs font-bold text-slate-600 mb-1">% Recargo mora</label><input type="number" id="cfgPorcentajeMora" min="0" max="50" step="0.5" value="5" class="w-full border rounded-xl px-3 py-2 text-sm font-bold"></div>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-xl bg-amber-50 border border-amber-200">
+              <div><p class="font-bold text-sm text-amber-900">🔔 Alertas diarias (Pagos, Tareas y Circulares)</p><p class="text-xs text-amber-700">Se repiten 1 vez al día hasta que se completen.</p></div>
+              <input type="checkbox" id="cfgAlertaActiva" class="w-5 h-5 accent-amber-500">
+            </div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Hora de envío diario</label><input type="time" id="cfgAlertaHora" value="08:00" class="border rounded-xl px-3 py-2 text-sm font-bold"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Llave Pública Wompi del Jardín (PSE)</label><input type="text" id="cfgWompiKey" placeholder="pub_prod_... o pub_test_..." class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">Enlace QR / Transferencia</label><input type="url" id="cfgQrUrl" placeholder="https://checkout.wompi.co/l/..." class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+            <div><label class="block text-xs font-bold text-slate-600 mb-1">URL del Motor de Correos (Google Apps Script)</label><input type="url" id="cfgWebhookCorreo" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold">Guardar Configuración</button>
+          </form>
+        </section>
+
+        <!-- ==================== 13. MI PERFIL ==================== -->
+        <section id="sec-perfil" class="seccion hidden space-y-6">
+          <h2 class="text-2xl font-extrabold text-slate-800">Mi Perfil</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onsubmit="actualizarPerfil(event)" class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+              <h3 class="font-heading font-bold">Información personal</h3>
+              <input type="text" id="editNombrePerfil" required class="w-full border rounded-xl px-3 py-2 text-sm">
+              <input type="email" id="editEmailPerfil" disabled class="w-full bg-slate-100 border rounded-xl px-3 py-2 text-sm text-slate-500">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Guardar</button>
+            </form>
+            <form onsubmit="cambiarPassword(event)" class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+              <h3 class="font-heading font-bold">Cambiar contraseña</h3>
+              <input type="password" id="nuevaPass" required minlength="6" placeholder="Nueva contraseña" class="w-full border rounded-xl px-3 py-2 text-sm">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Actualizar contraseña</button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://oirxthfhdmgtgcpbjenx.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_MBFYZrFRGAaIL6F7pBBFFA_NTQ9_3tp';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const TODOS_CURSOS = ['Párvulos', 'Prejardín', 'Jardín', 'Transición'];
+    const DOCS_REQUERIDOS = ['Registro Civil de Nacimiento', 'Carné de Vacunas', 'Certificado EPS', 'Cédula Acudiente', 'Contrato y Foto'];
+
+    let modoAuth = 'login', jardinActual = null, usuarioActual = null, filtroPagoDash = 'Todos';
+    let estudiantes = [], pagos = [], gastos = [], actividades = [], mensajes = [], usuarios = [], archivos = [], seguimientos = [];
+    let circulares = [], confirmaciones = [], minuta = [], album = [], autorizados = [], medicamentos = [], docsMatricula = [];
+    const hoy = new Date(), hoyISO = hoy.toISOString().split('T')[0];
+
+    function mostrarToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3800); }
+    function formatoCOP(n) { return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n || 0); }
+
+    async function subirArchivoStorage(file, carpeta) {
+      if (!file) return null;
+      const ruta = `${carpeta}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error } = await db.storage.from('kinder-archivos').upload(ruta, file, { upsert: true });
+      if (error) { mostrarToast('Error subiendo archivo: ' + error.message); return null; }
+      return db.storage.from('kinder-archivos').getPublicUrl(ruta).data.publicUrl;
+    }
+
+    // ==================== MOTOR DE CORREOS (INDIVIDUAL Y MASIVO) ====================
+    function construirBienvenida(nombre, email, rol) {
+      const linkApp = window.location.origin + window.location.pathname;
+      return {
+        to: email,
+        subject: `[${jardinActual?.nombre || 'OK-Kinder'}] Bienvenido(a) — Tu acceso está listo`,
+        body: `Hola ${nombre},\n\nTu cuenta en ${jardinActual?.nombre || 'OK-Kinder'} ya fue habilitada con perfil de ${rol}.\n\nCómo ingresar en 2 pasos:\n1. Entra al enlace: ${linkApp}\n2. Haz clic en "Crear Cuenta" usando este mismo correo (${email}) y elige tu contraseña, o entra directo con Google.\n\nConsejo: Desde tu celular puedes agregar OK-Kinder a tu pantalla de inicio para usarla como app.\n\nSaludos,\n${jardinActual?.nombre || 'OK-Kinder'}`
+      };
+    }
+
+    async function dispararAlertaCorreo(emailDestino, asunto, cuerpo) {
+      const webhook = jardinActual?.webhook_correo_url;
+      if (!webhook || !emailDestino) return false;
+      try {
+        await fetch(webhook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ to: emailDestino, subject: '[OK-Kinder] ' + asunto, body: cuerpo }) });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function enviarCorreosEnBloque(listaCorreos) {
+      const webhook = jardinActual?.webhook_correo_url;
+      if (!webhook || !listaCorreos.length) return false;
+      try {
+        await fetch(webhook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ correos: listaCorreos }) });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function enviarAccesoIndividual(nombre, email, rol) {
+      if (!jardinActual?.webhook_correo_url) {
+        return mostrarToast('⚠️ Primero pega la URL de Google Apps Script en Configuración y Alertas.');
+      }
+      const c = construirBienvenida(nombre, email, rol);
+      await dispararAlertaCorreo(c.to, c.subject.replace('[OK-Kinder] ', ''), c.body);
+      mostrarToast(`✉️ Correo de bienvenida enviado a ${email}`);
+    }
+
+    // ==================== ROLES Y MULTICURSO ====================
+    function parseCursos(texto) { return texto ? String(texto).split(/[,;|]/).map(s => s.trim()).filter(Boolean) : ['Todos']; }
+    function getHijosFamiliar() {
+      if (usuarioActual.rol !== 'Familiar') return [];
+      return estudiantes.filter(e => e.id === usuarioActual.estudiante_id || (e.acudiente_email && e.acudiente_email.toLowerCase() === usuarioActual.email.toLowerCase()));
+    }
+    function getCursosDocente() {
+      const lista = parseCursos(usuarioActual.nivel_asignado);
+      return lista.some(c => c.toLowerCase() === 'todos') ? TODOS_CURSOS : lista;
+    }
+    function getEstudiantesVisibles() {
+      if (usuarioActual.rol === 'Directora') return estudiantes;
+      if (usuarioActual.rol === 'Docente') {
+        const cursos = getCursosDocente().map(c => c.toLowerCase());
+        return estudiantes.filter(e => cursos.includes((e.nivel || '').toLowerCase()));
+      }
+      return getHijosFamiliar();
+    }
+    function nivelPermitido(nivelItem) {
+      if (usuarioActual.rol === 'Directora' || !nivelItem || nivelItem.toLowerCase() === 'todos') return true;
+      const items = parseCursos(nivelItem).map(c => c.toLowerCase());
+      if (usuarioActual.rol === 'Docente') return items.some(i => getCursosDocente().map(c => c.toLowerCase()).includes(i));
+      const hijos = getHijosFamiliar();
+      return hijos.length === 0 ? true : hijos.some(h => items.includes((h.nivel || '').toLowerCase()));
+    }
+    function llenarSelectsCursosDocente() {
+      const cursos = usuarioActual.rol === 'Docente' ? getCursosDocente() : TODOS_CURSOS;
+      document.querySelectorAll('.select-curso-docente').forEach(sel => {
+        const incluyeTodos = sel.id !== 'estNivel';
+        let html = (incluyeTodos && (usuarioActual.rol === 'Directora' || cursos.length > 1)) ? `<option value="Todos">Todos mis cursos</option>` : '';
+        html += cursos.map(c => `<option value="${c}">${c}</option>`).join('');
+        sel.innerHTML = html;
+      });
+    }
+
+    function calcularCobroEstudiante(est) {
+      const base = Number(est.valor_pension || 0), diaLimite = Number(jardinActual?.dia_limite_pago || 5), pctMora = Number(jardinActual?.porcentaje_mora || 0);
+      const enMora = est.estado_pago !== 'Al día' && hoy.getDate() > diaLimite && pctMora > 0;
+      const mora = enMora ? Math.round(base * (pctMora / 100)) : 0;
+      return { base, mora, total: base + mora, enMora };
+    }
+
+    // ==================== AUTH ====================
+    function cambiarModoAuth(m) {
+      modoAuth = m;
+      document.getElementById('campoNombreRegistro').classList.toggle('hidden', m === 'login');
+      document.getElementById('tabIngresar').className = m === 'login' ? 'py-2 rounded-lg bg-white text-slate-800 shadow-sm' : 'py-2 rounded-lg text-slate-500';
+      document.getElementById('tabRegistro').className = m === 'registro' ? 'py-2 rounded-lg bg-white text-slate-800 shadow-sm' : 'py-2 rounded-lg text-slate-500';
+      document.getElementById('btnAuthSubmit').textContent = m === 'login' ? 'Entrar a OK-Kinder' : 'Crear mi cuenta';
+    }
+    async function manejarAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim().toLowerCase(), password = document.getElementById('authPassword').value, nombre = document.getElementById('authNombre').value.trim() || email.split('@')[0];
+      const res = modoAuth === 'registro' ? await db.auth.signUp({ email, password, options: { data: { full_name: nombre } } }) : await db.auth.signInWithPassword({ email, password });
+      if (res.error) return mostrarToast('Error: ' + res.error.message);
+      await inicializarSesion();
+    }
+    async function loginConGoogle() { const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } }); if (error) mostrarToast('Activa Google en Supabase Authentication → Providers'); }
+    async function cerrarSesion() { await db.auth.signOut(); location.reload(); }
+
+    window.addEventListener('DOMContentLoaded', async () => { document.getElementById('fechaAsistencia').value = hoyISO; await inicializarSesion(); });
+
+    async function inicializarSesion() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) { document.getElementById('pantallaLogin').classList.remove('hidden'); document.getElementById('pantallaApp').classList.add('hidden'); return; }
+      let { data: jar } = await db.from('kinder_jardines').select('*').eq('slug', 'default').maybeSingle();
+      if (!jar) { const r = await db.from('kinder_jardines').select('*').limit(1).maybeSingle(); jar = r.data; }
+      jardinActual = jar;
+
+      const email = session.user.email.toLowerCase();
+      let { data: usr } = await db.from('kinder_usuarios').select('*').eq('email', email).maybeSingle();
+      if (!usr) {
+        const { count } = await db.from('kinder_usuarios').select('*', { count: 'exact', head: true });
+        const { data: creado } = await db.from('kinder_usuarios').insert([{
+          jardin_id: jardinActual.id, email, nombre_completo: session.user.user_metadata?.full_name || email.split('@')[0], rol: count === 0 ? 'Directora' : 'Familiar'
+        }]).select().single();
+        usr = creado;
+      }
+      usuarioActual = usr;
+      document.getElementById('pantallaLogin').classList.add('hidden');
+      document.getElementById('pantallaApp').classList.remove('hidden');
+      aplicarUI();
+      await verificarRetornoPSE();
+      await recargarTodo();
+    }
+
+    async function verificarRetornoPSE() {
+      const txId = new URLSearchParams(window.location.search).get('id'), estId = localStorage.getItem('okk_pago_est_id');
+      if (!txId || !estId) return;
+      const isSandbox = (jardinActual?.wompi_public_key || '').startsWith('pub_test_');
+      try {
+        const json = await (await fetch((isSandbox ? 'https://sandbox.wompi.co/v1/transactions/' : 'https://production.wompi.co/v1/transactions/') + txId)).json();
+        if (json?.data?.status === 'APPROVED') {
+          await db.from('kinder_pagos').insert([{ jardin_id: jardinActual.id, estudiante_id: estId, concepto: 'Pago PSE Ref ' + txId, monto: Math.round((json.data.amount_in_cents || 0) / 100), metodo_pago: 'PSE', fecha_pago: hoyISO }]);
+          await db.from('kinder_estudiantes').update({ estado_pago: 'Al día' }).eq('id', estId);
+          localStorage.removeItem('okk_pago_est_id'); window.history.replaceState({}, document.title, window.location.pathname);
+          mostrarToast('✅ Pago PSE verificado y aprobado.');
+        }
+      } catch (e) {}
+    }
+
+    function iniciarPagoPSE(estId, montoTotal) {
+      localStorage.setItem('okk_pago_est_id', estId);
+      const pubKey = jardinActual?.wompi_public_key;
+      if (pubKey) {
+        const ref = `OKK-${estId.slice(0, 8)}-${Date.now()}`;
+        window.location.href = `https://checkout.wompi.co/p/?public-key=${encodeURIComponent(pubKey)}&currency=COP&amount-in-cents=${montoTotal * 100}&reference=${ref}&redirect-url=${encodeURIComponent(window.location.origin + window.location.pathname)}`;
+      } else if (jardinActual?.pago_qr_url) { window.open(jardinActual.pago_qr_url, '_blank'); }
+      else { mostrarToast('Configura Wompi o el enlace QR en Configuración y Alertas.'); }
+    }
+
+    function aplicarUI() {
+      const rol = usuarioActual.rol;
+      document.getElementById('topNombreUsuario').textContent = usuarioActual.nombre_completo;
+      document.getElementById('topRolUsuario').textContent = rol === 'Docente' ? `Docente • ${usuarioActual.nivel_asignado || 'Todos'}` : rol;
+      document.getElementById('avatarInicial').textContent = usuarioActual.nombre_completo.charAt(0).toUpperCase();
+      document.getElementById('editNombrePerfil').value = usuarioActual.nombre_completo;
+      document.getElementById('editEmailPerfil').value = usuarioActual.email;
+
+      document.getElementById('bloquePagosPendientes').classList.toggle('hidden', rol === 'Docente');
+      document.getElementById('lblMenuPendientes').textContent = rol === 'Docente' ? 'Tareas y Actividades' : 'Pendientes y Pagos';
+      document.getElementById('tituloPendientes').textContent = rol === 'Docente' ? 'Tareas y Actividades' : 'Pendientes y Pagos';
+      document.getElementById('lblMenuAlumnos').textContent = rol === 'Docente' ? 'Mis Alumnos' : 'Alumnos y Carga Excel';
+      document.getElementById('tituloAlumnos').textContent = rol === 'Docente' ? 'Mis Alumnos (Registro de Información)' : 'Alumnos y Carga Masiva Excel';
+      document.getElementById('subtituloAlumnos').textContent = rol === 'Docente'
+        ? `Cursos asignados: ${usuarioActual.nivel_asignado || 'Todos'}. Registra alergias y notas pedagógicas.`
+        : 'Sube tu Excel completo con el grado/curso en la columna final. Crea alumnos, autoriza padres y envía correos de bienvenida automáticamente.';
+      document.getElementById('tabBtnCertificados').classList.toggle('hidden', rol === 'Docente');
+
+      document.getElementById('cfgModuloMed').checked = !!jardinActual?.modulo_medicamentos;
+      document.getElementById('tabBtnMedicamentos').classList.toggle('hidden', !jardinActual?.modulo_medicamentos);
+      document.getElementById('cfgDiaLimite').value = jardinActual?.dia_limite_pago ?? 5;
+      document.getElementById('cfgPorcentajeMora').value = jardinActual?.porcentaje_mora ?? 5;
+      document.getElementById('cfgAlertaActiva').checked = jardinActual?.alerta_pago_activa ?? true;
+      document.getElementById('cfgAlertaHora').value = jardinActual?.alerta_pago_hora || '08:00';
+      document.getElementById('cfgWompiKey').value = jardinActual?.wompi_public_key || '';
+      document.getElementById('cfgQrUrl').value = jardinActual?.pago_qr_url || '';
+      document.getElementById('cfgWebhookCorreo').value = jardinActual?.webhook_correo_url || '';
+
+      document.querySelectorAll('#menuNav .nav-btn').forEach(b => b.style.display = (b.dataset.roles || '').split(',').includes(rol) ? '' : 'none');
+      document.querySelectorAll('.solo-admin').forEach(el => el.style.display = rol === 'Directora' ? '' : 'none');
+      document.querySelectorAll('.solo-docente').forEach(el => el.style.display = (rol === 'Directora' || rol === 'Docente') ? '' : 'none');
+      llenarSelectsCursosDocente();
+    }
+
+    function mostrarSeccion(id) { document.querySelectorAll('.seccion').forEach(s => s.classList.add('hidden')); document.getElementById('sec-' + id).classList.remove('hidden'); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); document.querySelector(`.nav-btn[data-sec="${id}"]`)?.classList.add('active'); }
+    function mostrarSubtab(sub) { document.querySelectorAll('.subtab-panel').forEach(p => p.classList.add('hidden')); document.getElementById('sub-' + sub).classList.remove('hidden'); document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active')); document.querySelector(`.subtab-btn[data-sub="${sub}"]`)?.classList.add('active'); }
+    function filtrarMenu() { const q = document.getElementById('filtroMenu').value.toLowerCase(); document.querySelectorAll('#menuNav .nav-btn').forEach(b => { if (!(b.dataset.roles || '').split(',').includes(usuarioActual.rol)) return; b.style.display = b.textContent.toLowerCase().includes(q) ? '' : 'none'; }); }
+    function irARedactar(dest = 'Directora') { mostrarSeccion('mensajeria'); document.getElementById('msgDestinatario').value = dest; document.getElementById('msgAsunto').focus(); }
+
+    async function recargarTodo() {
+      await cargarEstudiantes();
+      await Promise.all([
+        cargarPagos(), cargarGastos(), cargarActividades(), cargarMensajes(), cargarUsuarios(),
+        cargarArchivos(), cargarSeguimientos(), cargarCirculares(), cargarMinuta(), cargarAlbum(),
+        cargarAutorizados(), cargarMedicamentos(), cargarDocsMatricula()
+      ]);
+      await cargarAsistencia();
+      renderTablero();
+      if (usuarioActual.rol === 'Directora') renderDashboardDirectora();
+    }
+
+    // ==================== PAPELES DE MATRÍCULA (NUEVO) ====================
+    async function cargarDocsMatricula() {
+      const { data } = await db.from('kinder_documentos_matricula').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false });
+      docsMatricula = data || [];
+      const vis = getEstudiantesVisibles();
+      document.getElementById('matEstSelect').innerHTML = vis.map(e => `<option value="${e.id}">${e.nombre_completo} (${e.nivel})</option>`).join('');
+
+      const cont = document.getElementById('gridCarpetasMatricula');
+      if (!vis.length) { cont.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center text-slate-400">No hay estudiantes vinculados todavía.</div>`; return; }
+
+      cont.innerHTML = vis.map(est => {
+        const docsEst = docsMatricula.filter(d => d.estudiante_id === est.id);
+        const aprobadosCount = DOCS_REQUERIDOS.filter(tipo => docsEst.some(d => d.tipo_documento === tipo && d.estado === 'Aprobado')).length;
+        const pct = Math.round((aprobadosCount / DOCS_REQUERIDOS.length) * 100);
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3">
+              <div>
+                <h3 class="font-heading font-bold text-base text-slate-800">${est.nombre_completo} <span class="text-xs text-sky-700">(${est.nivel})</span></h3>
+                <p class="text-xs text-slate-500">Acudiente: ${est.acudiente_nombre} • Documentos aprobados: <strong>${aprobadosCount} de ${DOCS_REQUERIDOS.length}</strong></p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-bold ${pct === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                ${pct === 100 ? '✅ Matrícula Completa' : `⏳ ${pct}% Completado`}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${DOCS_REQUERIDOS.map(tipo => {
+                const doc = docsEst.find(d => d.tipo_documento === tipo);
+                if (!doc) {
+                  return `<div class="p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 flex justify-between items-center text-xs">
+                    <span class="font-semibold text-slate-600">📄 ${tipo}</span>
+                    <span class="text-slate-400 font-bold">Falta subir</span>
+                  </div>`;
+                }
+                const colorEstado = doc.estado === 'Aprobado' ? 'bg-emerald-100 text-emerald-700' : doc.estado === 'Rechazado' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800';
+                return `<div class="p-3 rounded-xl border border-slate-200 bg-white space-y-2 text-xs">
+                  <div class="flex justify-between items-center gap-2">
+                    <span class="font-bold text-slate-800">📄 ${tipo}</span>
+                    <span class="px-2 py-0.5 rounded-full font-bold ${colorEstado}">${doc.estado}</span>
+                  </div>
+                  ${doc.observacion ? `<p class="text-[11px] text-rose-600">Nota: ${doc.observacion}</p>` : ''}
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <a href="${doc.archivo_url}" target="_blank" class="text-primary font-bold hover:underline">Abrir archivo</a>
+                    ${usuarioActual.rol === 'Directora' ? `
+                      <div class="flex gap-1.5">
+                        <button onclick="validarDocMatricula('${doc.id}','${est.id}','Aprobado','${est.acudiente_email||''}','${tipo}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">✓ Aprobar</button>
+                        <button onclick="validarDocMatricula('${doc.id}','${est.id}','Rechazado','${est.acudiente_email||''}','${tipo}')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">✕ Rechazar</button>
+                      </div>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function subirDocumentoMatricula(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubirMat'); btn.textContent = 'Subiendo...'; btn.disabled = true;
+      const file = document.getElementById('matArchivo').files[0];
+      const url = await subirArchivoStorage(file, 'matricula');
+      if (url) {
+        await db.from('kinder_documentos_matricula').insert([{
+          jardin_id: jardinActual.id,
+          estudiante_id: document.getElementById('matEstSelect').value,
+          tipo_documento: document.getElementById('matTipoDoc').value,
+          archivo_url: url, estado: 'En revisión', subido_por: usuarioActual.nombre_completo
+        }]);
+        e.target.reset();
+        mostrarToast('✅ Documento subido para revisión');
+      }
+      btn.textContent = '📎 Subir Documento'; btn.disabled = false;
+      await recargarTodo();
+    }
+
+    async function validarDocMatricula(docId, estId, nuevoEstado, emailAcu, tipoDoc) {
+      let obs = '';
+      if (nuevoEstado === 'Rechazado') {
+        obs = prompt('Indica el motivo del rechazo (ej: foto borrosa o documento vencido):') || 'Por favor vuelve a subir este documento más legible.';
+      }
+      await db.from('kinder_documentos_matricula').update({ estado: nuevoEstado, observacion: obs }).eq('id', docId);
+
+      // Verificar si ya tiene los 5 documentos aprobados para marcar matrícula completa automáticamente
+      const { data: docsEst } = await db.from('kinder_documentos_matricula').select('*').eq('estudiante_id', estId).eq('estado', 'Aprobado');
+      const aprobadosUnicos = new Set((docsEst || []).map(d => d.tipo_documento));
+      if (aprobadosUnicos.size >= DOCS_REQUERIDOS.length) {
+        await db.from('kinder_estudiantes').update({ matricula_completa: true }).eq('id', estId);
+      }
+
+      if (emailAcu) {
+        const msg = nuevoEstado === 'Aprobado'
+          ? `Tu documento "${tipoDoc}" fue APROBADO por la dirección.`
+          : `Tu documento "${tipoDoc}" requiere corrección. Motivo: ${obs}\n\nIngresa a OK-Kinder → Papeles de Matrícula para subirlo nuevamente.`;
+        await dispararAlertaCorreo(emailAcu, `Documento de matrícula: ${nuevoEstado}`, msg);
+      }
+      mostrarToast(`Documento marcado como ${nuevoEstado}`);
+      await recargarTodo();
+    }
+
+    // ==================== EXCEL ALUMNOS + CORREOS DE BIENVENIDA ====================
+    function descargarPlantillaExcel() {
+      const ws = XLSX.utils.json_to_sheet([
+        { Nombre: 'Sofía Martínez', Acudiente: 'Carolina Gómez', Correo: 'mama.sofia@gmail.com', Telefono: '3001234567', Pension: 250000, Alergias: 'Ninguna', Curso: 'Jardín' },
+        { Nombre: 'Mateo Rojas', Acudiente: 'Carlos Rojas', Correo: 'papa.mateo@gmail.com', Telefono: '3109876543', Pension: 250000, Alergias: 'Maní', Curso: 'Párvulos' }
+      ]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Alumnos'); XLSX.writeFile(wb, 'Plantilla_Alumnos_OK_Kinder.xlsx');
+    }
+    function importarExcel(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'binary' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        const loteEst = rows.map(x => {
+          const vals = Object.values(x);
+          const cursoFinal = x.Curso || x.curso || x.Grado || x.grado || x.Nivel || x.nivel || (vals.length ? String(vals[vals.length - 1]).trim() : 'Jardín');
+          return {
+            jardin_id: jardinActual.id, nombre_completo: x.Nombre || x.nombre || 'Sin nombre',
+            acudiente_nombre: x.Acudiente || x.acudiente || 'Sin acudiente',
+            acudiente_email: String(x.Correo || x.Email || x.correo || '').trim().toLowerCase(),
+            acudiente_telefono: String(x.Telefono || x.telefono || ''), valor_pension: Number(x.Pension || x.pension || 250000),
+            alergias_notas: x.Alergias || x.alergias || 'Ninguna', nivel: cursoFinal
+          };
+        });
+        const { data: insertados } = await db.from('kinder_estudiantes').insert(loteEst).select();
+        const padresAuto = (insertados || []).filter(est => est.acudiente_email).map(est => ({
+          jardin_id: jardinActual.id, nombre_completo: est.acudiente_nombre, email: est.acudiente_email,
+          telefono: est.acudiente_telefono, rol: 'Familiar', nivel_asignado: est.nivel, estudiante_id: est.id
+        }));
+        if (padresAuto.length) {
+          await db.from('kinder_usuarios').upsert(padresAuto, { onConflict: 'email' });
+          const enviados = await enviarCorreosEnBloque(padresAuto.map(p => construirBienvenida(p.nombre_completo, p.email, 'Familiar')));
+          mostrarToast(`🎉 ${loteEst.length} alumnos cargados${enviados ? ' y correos de bienvenida enviados' : ''}`);
+        } else {
+          mostrarToast(`🎉 ${loteEst.length} alumnos cargados`);
+        }
+        ev.target.value = ''; await recargarTodo();
+      };
+      r.readAsBinaryString(f);
+    }
+
+    // ==================== EXCEL MAESTRAS + CORREOS DE BIENVENIDA ====================
+    function descargarPlantillaMaestras() {
+      const ws = XLSX.utils.json_to_sheet([
+        { Nombre: 'Laura Pérez', Correo: 'profe.laura@gmail.com', Telefono: '3105551234', Cursos: 'Jardín' },
+        { Nombre: 'Diana Gómez (Apoyo)', Correo: 'profe.diana@gmail.com', Telefono: '3154449876', Cursos: 'Párvulos, Prejardín' }
+      ]);
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Maestras'); XLSX.writeFile(wb, 'Plantilla_Maestras_OK_Kinder.xlsx');
+    }
+    function importarExcelMaestras(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = async (e) => {
+        const wb = XLSX.read(e.target.result, { type: 'binary' });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        const lote = rows.filter(x => x.Correo || x.Email || x.correo).map(x => {
+          const vals = Object.values(x);
+          const cursosFinal = x.Cursos || x.cursos || x.Curso || x.curso || (vals.length ? String(vals[vals.length - 1]).trim() : 'Todos');
+          return {
+            jardin_id: jardinActual.id, nombre_completo: x.Nombre || x.nombre || 'Docente',
+            email: String(x.Correo || x.Email || x.correo).trim().toLowerCase(),
+            telefono: String(x.Telefono || x.telefono || ''), rol: 'Docente', nivel_asignado: cursosFinal
+          };
+        });
+        if (lote.length) {
+          await db.from('kinder_usuarios').upsert(lote, { onConflict: 'email' });
+          const enviados = await enviarCorreosEnBloque(lote.map(d => construirBienvenida(d.nombre_completo, d.email, 'Docente')));
+          mostrarToast(`🎉 ${lote.length} maestras cargadas${enviados ? ' y correos enviados' : ''}`);
+        }
+        ev.target.value = ''; await recargarTodo();
+      };
+      r.readAsBinaryString(f);
+    }
+
+    // ==================== ESTUDIANTES Y USUARIOS ====================
+    async function cargarEstudiantes() {
+      const { data } = await db.from('kinder_estudiantes').select('*').eq('jardin_id', jardinActual.id).order('nombre_completo');
+      estudiantes = data || [];
+      const visibles = getEstudiantesVisibles(), esAdmin = usuarioActual.rol === 'Directora';
+      document.getElementById('tablaEstudiantes').innerHTML = visibles.length ? visibles.map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-4 font-bold">${e.nombre_completo}<div class="text-[11px] text-sky-700 font-semibold">${e.nivel}</div></td>
+          <td class="p-4 text-xs">${e.acudiente_nombre}<br><span class="text-slate-400">${e.acudiente_telefono || e.acudiente_email || ''}</span></td>
+          <td class="p-4"><div class="flex gap-2"><input type="text" id="nota_est_${e.id}" value="${(e.alergias_notas||'').replace(/"/g,'&quot;')}" class="w-full border rounded-lg px-2.5 py-1 text-xs"><button onclick="guardarNotaAlumno('${e.id}')" class="px-2.5 py-1 rounded-lg bg-primary text-white text-[11px] font-bold shrink-0">Guardar</button></div></td>
+          <td class="p-4 text-center space-x-2" style="${esAdmin?'':'display:none'}">
+            <input type="checkbox" title="Recolección" ${e.datos_recolectados?'checked':''} onchange="toggleProcesoEst('${e.id}','datos_recolectados',this.checked)">
+            <input type="checkbox" title="Actualización" ${e.datos_actualizados?'checked':''} onchange="toggleProcesoEst('${e.id}','datos_actualizados',this.checked)">
+            <input type="checkbox" title="Matrícula" ${e.matricula_completa?'checked':''} onchange="toggleProcesoEst('${e.id}','matricula_completa',this.checked)">
+          </td>
+          <td class="p-4 text-right">${esAdmin ? `<button onclick="eliminarEstudiante('${e.id}')" class="text-xs text-rose-500 font-bold">Eliminar</button>` : `<span class="text-[11px] text-slate-400">Curso asignado</span>`}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Sin estudiantes.</td></tr>`;
+      document.getElementById('usrEstudiante').innerHTML = `<option value="">-- Niño vinculado (solo Familiar) --</option>` + estudiantes.map(e => `<option value="${e.id}">${e.nombre_completo} (${e.nivel})</option>`).join('');
+      renderPagosQR(); renderCertificados();
+    }
+    async function guardarNotaAlumno(id) { const val = document.getElementById('nota_est_' + id).value.trim(); await db.from('kinder_estudiantes').update({ alergias_notas: val }).eq('id', id); mostrarToast('✅ Información actualizada'); }
+    async function toggleProcesoEst(id, campo, valor) { await db.from('kinder_estudiantes').update({ [campo]: valor }).eq('id', id); const est = estudiantes.find(x => x.id === id); if (est) est[campo] = valor; if (usuarioActual.rol === 'Directora') renderDashboardDirectora(); }
+    async function guardarEstudiante(e) {
+      e.preventDefault();
+      const emailAcu = document.getElementById('estEmail').value.trim().toLowerCase();
+      const { data: creado } = await db.from('kinder_estudiantes').insert([{
+        jardin_id: jardinActual.id, nombre_completo: document.getElementById('estNombre').value.trim(), nivel: document.getElementById('estNivel').value,
+        acudiente_nombre: document.getElementById('estAcudiente').value.trim(), acudiente_email: emailAcu,
+        acudiente_telefono: document.getElementById('estTelefono').value.trim(), alergias_notas: document.getElementById('estAlergias').value.trim() || 'Ninguna',
+        valor_pension: Number(document.getElementById('estPension').value) || 250000
+      }]).select().single();
+      if (emailAcu && creado) await db.from('kinder_usuarios').upsert([{ jardin_id: jardinActual.id, nombre_completo: creado.acudiente_nombre, email: emailAcu, telefono: creado.acudiente_telefono, rol: 'Familiar', nivel_asignado: creado.nivel, estudiante_id: creado.id }], { onConflict: 'email' });
+      e.target.reset(); document.getElementById('formEstudiante').classList.add('hidden'); mostrarToast('✅ Alumno guardado'); await recargarTodo();
+    }
+    async function eliminarEstudiante(id) { if (!confirm('¿Eliminar alumno?')) return; await db.from('kinder_estudiantes').delete().eq('id', id); await recargarTodo(); }
+
+    async function cargarUsuarios() {
+      const { data } = await db.from('kinder_usuarios').select('*, kinder_estudiantes(nombre_completo)').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false });
+      usuarios = data || [];
+      if (usuarioActual.rol === 'Directora') {
+        document.getElementById('tablaUsuarios').innerHTML = usuarios.map(u => `
+          <tr>
+            <td class="p-4 font-bold">${u.nombre_completo}</td>
+            <td class="p-4 text-xs">${u.email}<br><span class="text-slate-400">${u.telefono||''}</span></td>
+            <td class="p-4"><span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-xs font-bold">${u.rol}</span></td>
+            <td class="p-4 text-xs">${u.rol==='Docente'?'Cursos: <strong>'+(u.nivel_asignado||'Todos')+'</strong>':(u.kinder_estudiantes?.nombre_completo||'—')}</td>
+            <td class="p-4 text-right space-x-2">
+              <button onclick="enviarAccesoIndividual('${u.nombre_completo.replace(/'/g,'')}','${u.email}','${u.rol}')" class="px-2.5 py-1 rounded-lg bg-sky-50 text-primary text-xs font-bold hover:bg-sky-100">✉️ Enviar acceso</button>
+              <button onclick="eliminarUsuario('${u.id}')" class="text-xs text-rose-500 font-bold">Quitar</button>
+            </td>
+          </tr>`).join('');
+      }
+    }
+    async function guardarUsuarioRol(e) {
+      e.preventDefault();
+      const marcados = Array.from(document.querySelectorAll('.chkCursoUsr:checked')).map(c => c.value);
+      const cursosStr = marcados.length ? (marcados.includes('Todos') ? 'Todos' : marcados.join(', ')) : 'Todos';
+      await db.from('kinder_usuarios').upsert([{ jardin_id: jardinActual.id, nombre_completo: document.getElementById('usrNombre').value.trim(), email: document.getElementById('usrEmail').value.trim().toLowerCase(), telefono: document.getElementById('usrTel').value.trim(), rol: document.getElementById('usrRol').value, nivel_asignado: cursosStr, estudiante_id: document.getElementById('usrEstudiante').value || null }], { onConflict: 'email' });
+      e.target.reset(); mostrarToast('✅ Usuario guardado'); await recargarTodo();
+    }
+    async function eliminarUsuario(id) { if (!confirm('¿Quitar usuario?')) return; await db.from('kinder_usuarios').delete().eq('id', id); await recargarTodo(); }
+
+    // ==================== RESTO DE MÓDULOS ====================
+    async function cargarCirculares() {
+      const [cRes, confRes] = await Promise.all([db.from('kinder_circulares').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false }), db.from('kinder_circulares_confirmaciones').select('*')]);
+      circulares = (cRes.data || []).filter(c => nivelPermitido(c.nivel)); confirmaciones = confRes.data || [];
+      document.getElementById('listaCirculares').innerHTML = circulares.length ? circulares.map(c => {
+        const confs = confirmaciones.filter(x => x.circular_id === c.id), miConf = confs.find(x => x.usuario_email === usuarioActual.email);
+        return `<div class="bg-white p-5 rounded-2xl border ${miConf?'border-slate-200':'border-amber-400'} shadow-sm space-y-3"><div class="flex justify-between text-xs"><span class="px-2.5 py-0.5 rounded bg-sky-50 text-sky-700 font-bold">${c.nivel}</span><span class="text-slate-400">${new Date(c.created_at).toLocaleDateString('es-CO')}</span></div><h3 class="font-heading font-bold text-lg">${c.titulo}</h3>${c.contenido?`<p class="text-sm text-slate-600 whitespace-pre-line">${c.contenido}</p>`:''}${c.pdf_url?`<div><a href="${c.pdf_url}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">📄 Abrir / Descargar PDF</a></div>`:''}<div class="pt-3 border-t flex flex-wrap items-center justify-between gap-3"><div>${miConf?`<span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">✓ ${miConf.estado}</span>`:`<button onclick="confirmarCircular('${c.id}','${c.requiere_autorizacion?'Leído y Autorizado':'Leído'}')" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">${c.requiere_autorizacion?'✓ Leído y Autorizado':'✓ Marcar Leído'}</button>`}</div>${usuarioActual.rol!=='Familiar'?`<span class="text-xs text-slate-500">Confirmaciones: <strong>${confs.length}</strong></span>`:''}</div></div>`;
+      }).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-slate-400">Sin circulares.</div>`;
+    }
+    async function guardarCircular(e) { e.preventDefault(); const btn = document.getElementById('btnPubCircular'); btn.textContent = 'Subiendo...'; btn.disabled = true; const archivo = document.getElementById('cirArchivo').files[0], pdf_url = archivo ? await subirArchivoStorage(archivo, 'circulares') : ''; await db.from('kinder_circulares').insert([{ jardin_id: jardinActual.id, titulo: document.getElementById('cirTitulo').value.trim(), nivel: document.getElementById('cirNivel').value, contenido: document.getElementById('cirContenido').value.trim(), pdf_url: pdf_url || '', requiere_autorizacion: document.getElementById('cirReqAuth').checked, alerta_persistente: document.getElementById('cirAlerta').checked }]); btn.textContent = 'Publicar Circular'; btn.disabled = false; e.target.reset(); mostrarToast('✅ Circular publicada'); await recargarTodo(); }
+    async function confirmarCircular(circularId, estado) { await db.from('kinder_circulares_confirmaciones').upsert([{ circular_id: circularId, usuario_email: usuarioActual.email, usuario_nombre: usuarioActual.nombre_completo, estado }], { onConflict: 'circular_id,usuario_email' }); mostrarToast('✅ Confirmado'); await recargarTodo(); }
+
+    async function cargarArchivos() { const { data } = await db.from('kinder_archivos').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false }); archivos = data || []; document.getElementById('listaArchivos').innerHTML = archivos.length ? archivos.map(a => `<div class="bg-white p-4 rounded-2xl border shadow-sm flex justify-between items-center"><div><p class="font-bold">📄 ${a.titulo}</p><p class="text-xs text-slate-500">${a.descripcion||''}</p></div><a href="${a.enlace_url}" target="_blank" class="px-4 py-2 rounded-xl bg-sky-50 text-primary text-xs font-bold">Abrir PDF</a></div>`).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-slate-400">Sin archivos.</div>`; }
+    async function guardarArchivo(e) { e.preventDefault(); mostrarToast('⏳ Subiendo...'); const url = await subirArchivoStorage(document.getElementById('arcArchivo').files[0], 'generales'); if (!url) return; await db.from('kinder_archivos').insert([{ jardin_id: jardinActual.id, titulo: document.getElementById('arcTitulo').value.trim(), enlace_url: url, descripcion: document.getElementById('arcDesc').value.trim() }]); e.target.reset(); mostrarToast('✅ Archivo subido'); await recargarTodo(); }
+
+    async function cargarAlbum() { const { data } = await db.from('kinder_album').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false }); album = (data || []).filter(a => nivelPermitido(a.nivel)); document.getElementById('gridAlbum').innerHTML = album.length ? album.map(a => `<div class="bg-white rounded-2xl border overflow-hidden shadow-sm"><img src="${a.foto_url}" alt="${a.titulo}" class="w-full h-44 object-cover bg-slate-100"><div class="p-4"><span class="text-[11px] font-bold text-primary">${a.nivel} • ${a.fecha}</span><h4 class="font-bold mt-0.5">${a.titulo}</h4><p class="text-xs text-slate-500 mt-1">${a.descripcion||''}</p></div></div>`).join('') : `<div class="sm:col-span-3 bg-white p-6 rounded-2xl text-center text-slate-400">Sin fotos.</div>`; }
+    async function guardarAlbum(e) { e.preventDefault(); mostrarToast('⏳ Subiendo foto...'); const foto_url = await subirArchivoStorage(document.getElementById('albArchivo').files[0], 'album'); if (!foto_url) return; await db.from('kinder_album').insert([{ jardin_id: jardinActual.id, titulo: document.getElementById('albTitulo').value.trim(), nivel: document.getElementById('albNivel').value, foto_url, descripcion: document.getElementById('albDesc').value.trim(), fecha: hoyISO }]); e.target.reset(); mostrarToast('✅ Foto publicada'); await cargarAlbum(); }
+
+    async function cargarMinuta() { const { data } = await db.from('kinder_minuta').select('*').eq('jardin_id', jardinActual.id); minuta = data || []; document.getElementById('tablaMinuta').innerHTML = ['Lunes','Martes','Miércoles','Jueves','Viernes'].map(d => { const m = minuta.find(x => x.dia_semana === d) || {}; return `<tr><td class="p-4 font-bold">${d}</td><td class="p-4">${m.desayuno||'—'}</td><td class="p-4">${m.almuerzo||'—'}</td><td class="p-4">${m.onces||'—'}</td></tr>`; }).join(''); }
+    async function guardarMinuta(e) { e.preventDefault(); await db.from('kinder_minuta').upsert([{ jardin_id: jardinActual.id, dia_semana: document.getElementById('minDia').value, desayuno: document.getElementById('minDesayuno').value.trim(), almuerzo: document.getElementById('minAlmuerzo').value.trim(), onces: document.getElementById('minOnces').value.trim() }], { onConflict: 'jardin_id,dia_semana' }); e.target.reset(); mostrarToast('✅ Guardado'); await cargarMinuta(); }
+
+    async function cargarAutorizados() { const { data } = await db.from('kinder_autorizados').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false }); const nombres = getEstudiantesVisibles().map(e => e.nombre_completo.toLowerCase()); autorizados = usuarioActual.rol === 'Directora' ? (data || []) : (data || []).filter(a => nombres.some(n => n.includes(a.estudiante_nombre.toLowerCase()) || a.estudiante_nombre.toLowerCase().includes(n))); document.getElementById('tablaAutorizados').innerHTML = autorizados.length ? autorizados.map(a => `<tr><td class="p-4 font-bold">${a.estudiante_nombre}</td><td class="p-4">${a.persona_nombre}</td><td class="p-4 text-xs">${a.parentesco}</td><td class="p-4 font-mono text-xs">${a.documento}</td><td class="p-4 text-xs">${a.telefono||'—'}</td><td class="p-4 text-right"><button onclick="eliminarAutorizado('${a.id}')" class="text-xs text-rose-500 font-bold">Quitar</button></td></tr>`).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Sin registros.</td></tr>`; }
+    async function guardarAutorizado(e) { e.preventDefault(); await db.from('kinder_autorizados').insert([{ jardin_id: jardinActual.id, estudiante_nombre: document.getElementById('autEstudiante').value.trim(), persona_nombre: document.getElementById('autNombre').value.trim(), parentesco: document.getElementById('autParentesco').value.trim(), documento: document.getElementById('autDoc').value.trim(), telefono: document.getElementById('autTel').value.trim() }]); e.target.reset(); mostrarToast('✅ Guardado'); await cargarAutorizados(); }
+    async function eliminarAutorizado(id) { await db.from('kinder_autorizados').delete().eq('id', id); await cargarAutorizados(); }
+
+    function renderCertificados() { const lista = getEstudiantesVisibles(); document.getElementById('listaCertificados').innerHTML = lista.length ? lista.map(e => `<div class="py-3 flex flex-wrap justify-between items-center gap-3"><div><p class="font-bold">${e.nombre_completo}</p><p class="text-xs text-slate-500">${e.nivel} • ${e.estado_pago}</p></div><div class="flex gap-2"><button onclick="imprimirCertificado('${e.nombre_completo}','${e.nivel}','matricula')" class="px-3 py-1.5 rounded-lg bg-sky-50 text-primary text-xs font-bold">Constancia</button><button onclick="imprimirCertificado('${e.nombre_completo}','${e.nivel}','pazysalvo','${e.estado_pago}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">Paz y Salvo</button></div></div>`).join('') : `<p class="text-xs text-slate-400">Sin estudiantes.</p>`; }
+    function imprimirCertificado(nombre, nivel, tipo, estadoPago) { if (tipo === 'pazysalvo' && estadoPago !== 'Al día') return mostrarToast('⚠️ Tiene pagos pendientes.'); const w = window.open('', '_blank', 'width=600,height=500'); w.document.write(`<div style="font-family:sans-serif;padding:40px;border:3px solid #0284C7;border-radius:16px;"><h2 style="text-align:center;color:#0284C7;">${jardinActual?.nombre||'OK-Kinder'}</h2><h3 style="text-align:center;">${tipo==='matricula'?'CONSTANCIA DE MATRÍCULA':'PAZ Y SALVO'}</h3><p>Certificamos que <strong>${nombre}</strong> (${nivel}) se encuentra ${tipo==='matricula'?'matriculado y activo':'a PAZ Y SALVO'}.</p><p style="font-size:12px;color:#64748b;">Fecha: ${hoyISO}</p><button onclick="window.print()">Imprimir / PDF</button></div>`); }
+
+    async function cargarMedicamentos() { const { data } = await db.from('kinder_medicamentos').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false }); medicamentos = data || []; document.getElementById('listaMedicamentos').innerHTML = medicamentos.length ? medicamentos.map(m => `<div class="bg-white p-4 rounded-2xl border shadow-sm"><p class="font-bold">💊 ${m.estudiante_nombre} — ${m.medicamento}</p><p class="text-sm text-sky-700 font-semibold">${m.dosis_horario}</p><p class="text-xs text-slate-500">${m.observaciones||''} • ${m.autorizado_por}</p></div>`).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-slate-400">Sin registros.</div>`; }
+    async function guardarMedicamento(e) { e.preventDefault(); await db.from('kinder_medicamentos').insert([{ jardin_id: jardinActual.id, estudiante_nombre: document.getElementById('medEst').value.trim(), medicamento: document.getElementById('medNombre').value.trim(), dosis_horario: document.getElementById('medDosis').value.trim(), observaciones: document.getElementById('medObs').value.trim(), autorizado_por: usuarioActual.nombre_completo }]); e.target.reset(); mostrarToast('✅ Guardado'); await cargarMedicamentos(); }
+
+    function setFiltroPagoDash(f) { filtroPagoDash = f; ['Todos','Al día','Pendiente'].forEach(x => { const id = x==='Todos'?'fpTodos':x==='Al día'?'fpAlDia':'fpPendiente'; document.getElementById(id).className = f===x?'px-3 py-1.5 rounded-lg bg-white shadow-sm':'px-3 py-1.5 rounded-lg text-slate-600'; }); renderDashboardDirectora(); }
+    function renderDashboardDirectora() {
+      const totIng = pagos.reduce((s, p) => s + Number(p.monto || 0), 0), totGas = gastos.reduce((s, g) => s + Number(g.monto || 0), 0);
+      document.getElementById('dashIngresos').textContent = formatoCOP(totIng); document.getElementById('dashGastos').textContent = formatoCOP(totGas); document.getElementById('dashBalance').textContent = formatoCOP(totIng - totGas);
+      const n = estudiantes.length || 1, cRec = estudiantes.filter(e => e.datos_recolectados).length, cAct = estudiantes.filter(e => e.datos_actualizados).length, cMat = estudiantes.filter(e => e.matricula_completa).length;
+      const pR = estudiantes.length ? Math.round((cRec/n)*100):0, pA = estudiantes.length ? Math.round((cAct/n)*100):0, pM = estudiantes.length ? Math.round((cMat/n)*100):0;
+      document.getElementById('pctRecoleccion').textContent = pR+'%'; document.getElementById('barRecoleccion').style.width = pR+'%'; document.getElementById('txtRecoleccion').textContent = `${cRec} de ${estudiantes.length}`;
+      document.getElementById('pctActualizacion').textContent = pA+'%'; document.getElementById('barActualizacion').style.width = pA+'%'; document.getElementById('txtActualizacion').textContent = `${cAct} de ${estudiantes.length}`;
+      document.getElementById('pctMatriculas').textContent = pM+'%'; document.getElementById('barMatriculas').style.width = pM+'%'; document.getElementById('txtMatriculas').textContent = `${cMat} de ${estudiantes.length}`;
+      document.getElementById('infoReglaMora').textContent = `Día límite: ${jardinActual?.dia_limite_pago ?? 5} • Mora: ${jardinActual?.porcentaje_mora ?? 5}%`;
+      const lista = filtroPagoDash==='Todos'?estudiantes:estudiantes.filter(e=>filtroPagoDash==='Al día'?e.estado_pago==='Al día':e.estado_pago!=='Al día');
+      document.getElementById('tablaDashPagos').innerHTML = lista.length ? lista.map(e => { const c = calcularCobroEstudiante(e); return `<tr><td class="p-4 font-bold">${e.nombre_completo}</td><td class="p-4">${formatoCOP(c.base)}</td><td class="p-4 ${c.mora>0?'text-rose-600 font-bold':'text-slate-400'}">${c.mora>0?'+'+formatoCOP(c.mora):'$0'}</td><td class="p-4 font-extrabold">${formatoCOP(c.total)}</td><td class="p-4"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${e.estado_pago==='Al día'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'}">${e.estado_pago}</span></td><td class="p-4 text-right">${e.estado_pago!=='Al día'?`<button onclick="marcarPagado('${e.id}',${c.total})" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Registrar</button>`:'Al día'}</td></tr>`; }).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Sin registros.</td></tr>`;
+      document.getElementById('listaGastosDash').innerHTML = gastos.slice(0,5).map(g => `<div class="py-2 flex justify-between"><div><strong>${g.concepto}</strong> <span class="text-xs text-slate-400">(${g.categoria})</span></div><span class="font-bold text-rose-600">-${formatoCOP(g.monto)}</span></div>`).join('') || `<p class="text-xs text-slate-400 pt-2">Sin gastos.</p>`;
+    }
+    async function cargarPagos() { const { data } = await db.from('kinder_pagos').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false }); pagos = data || []; }
+    async function cargarGastos() { const { data } = await db.from('kinder_gastos').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false }); gastos = data || []; }
+    async function guardarGasto(e) { e.preventDefault(); await db.from('kinder_gastos').insert([{ jardin_id: jardinActual.id, concepto: document.getElementById('gastoConcepto').value.trim(), categoria: document.getElementById('gastoCat').value, monto: Number(document.getElementById('gastoMonto').value), fecha: hoyISO }]); e.target.reset(); mostrarToast('✅ Gasto registrado'); await recargarTodo(); }
+
+    function renderTablero() {
+      document.getElementById('previewMensajes').innerHTML = mensajes.slice(0,5).map(m => `<div onclick="mostrarSeccion('mensajeria')" class="px-5 py-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between gap-4"><div class="flex items-start gap-3 min-w-0"><span class="${m.leido?'opacity-30':'text-emerald-500'}">✉️</span><div class="min-w-0"><p class="text-sm ${m.leido?'text-slate-600':'font-bold text-slate-900'} truncate">${m.asunto}</p><p class="text-xs text-slate-500 truncate">${m.remitente_nombre} (${m.remitente_rol})</p></div></div><span class="text-[11px] text-slate-400">${new Date(m.created_at).toLocaleDateString('es-CO')}</span></div>`).join('') || `<div class="p-6 text-center text-xs text-slate-400">Sin mensajes.</div>`;
+      const visEst = getEstudiantesVisibles(), pendPago = usuarioActual.rol === 'Docente' ? [] : visEst.filter(e => e.estado_pago !== 'Al día');
+      const cirPend = circulares.filter(c => !confirmaciones.some(x => x.circular_id === c.id && x.usuario_email === usuarioActual.email));
+      const matPend = usuarioActual.rol === 'Docente' ? [] : visEst.filter(e => !e.matricula_completa);
+      let htmlP = '';
+      if (pendPago.length) htmlP += `<div onclick="mostrarSeccion('pendientes')" class="cursor-pointer p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">💳 ${pendPago.length} pago(s) pendiente(s)</div>`;
+      if (matPend.length) htmlP += `<div onclick="mostrarSeccion('matricula')" class="cursor-pointer p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">📂 ${matPend.length} carpeta(s) de matrícula con papeles pendientes</div>`;
+      if (cirPend.length) htmlP += `<div onclick="mostrarSeccion('circulares')" class="cursor-pointer p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-800 font-semibold">📢 ${cirPend.length} circular(es) sin confirmar</div>`;
+      document.getElementById('tableroPendientes').innerHTML = htmlP || `<p class="text-xs text-slate-400">¡Todo al día!</p>`;
+      document.getElementById('tableroSeguimientos').innerHTML = seguimientos.slice(0,3).map(s => `<div class="p-2.5 rounded-xl bg-slate-50 border text-xs flex justify-between"><div><strong>${s.estudiante_nombre}</strong> — ${s.tipo}</div><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold">${s.estado}</span></div>`).join('') || `<p class="text-xs text-slate-400">0 registros.</p>`;
+      document.getElementById('tableroArchivos').innerHTML = archivos.slice(0,3).map(a => `<a href="${a.enlace_url}" target="_blank" class="flex items-start gap-2 p-2 rounded-xl hover:bg-slate-50"><span>📄</span><div><p class="text-xs font-bold">${a.titulo}</p><p class="text-[11px] text-slate-500">${a.descripcion||'Abrir PDF'}</p></div></a>`).join('') || `<p class="text-xs text-slate-400">Sin archivos.</p>`;
+      const maestras = usuarios.filter(u => u.rol === 'Docente' && nivelPermitido(u.nivel_asignado));
+      document.getElementById('tableroMaestra').innerHTML = maestras.length ? maestras.slice(0,3).map(d => `<div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border"><div class="w-11 h-11 rounded-full bg-sky-100 text-sky-700 flex items-center justify-center font-bold">👩‍🏫</div><div class="text-xs"><p class="font-bold text-sm">${d.nombre_completo}</p><p class="text-slate-500">Cursos: ${d.nivel_asignado||'General'} • ${d.email}</p></div></div>`).join('') : `<p class="text-xs text-slate-400">Sin maestra asignada para tu curso.</p>`;
+      const sinLeer = mensajes.filter(m => !m.leido).length; const b = document.getElementById('badgeMensajes'); b.textContent = sinLeer; b.classList.toggle('hidden', sinLeer === 0);
+    }
+
+    async function cargarMensajes() {
+      const { data } = await db.from('kinder_mensajes').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false });
+      mensajes = (data || []).filter(m => usuarioActual.rol === 'Directora' || m.destinatario_rol === 'Todos' || m.destinatario_rol === usuarioActual.rol || m.remitente_email === usuarioActual.email || m.destinatario_email === usuarioActual.email);
+      document.getElementById('listaMensajes').innerHTML = mensajes.length ? mensajes.map((m, i) => `<div class="bg-white p-5 rounded-2xl border ${m.leido?'border-slate-200':'border-emerald-400'} shadow-sm"><div class="flex flex-wrap justify-between text-xs text-slate-500 mb-1"><span><strong>${m.remitente_nombre}</strong> (${m.remitente_rol}) ➔ ${m.destinatario_rol}</span><span>${new Date(m.created_at).toLocaleString('es-CO')}</span></div><h4 class="font-bold">${m.asunto}</h4><p class="text-sm text-slate-600 mt-1 whitespace-pre-line">${m.contenido}</p><div class="mt-3 flex gap-4"><button onclick="responderMensajePorIndice(${i})" class="text-xs font-bold text-primary hover:underline">Responder</button>${!m.leido?`<button onclick="marcarLeido('${m.id}')" class="text-xs font-bold text-emerald-600 hover:underline">Marcar leído</button>`:`<span class="text-xs text-slate-400">Leído</span>`}</div></div>`).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-slate-400">Bandeja vacía.</div>`;
+    }
+    function responderMensajePorIndice(idx) {
+      const m = mensajes[idx]; if (!m) return;
+      let rolDest = m.remitente_rol === 'Padre' ? 'Familiar' : m.remitente_rol;
+      if (!['Directora','Docente','Familiar','Todos'].includes(rolDest)) rolDest = 'Familiar';
+      document.getElementById('msgDestinatario').value = rolDest; document.getElementById('msgEmailDest').value = m.remitente_email || '';
+      document.getElementById('msgEstudiante').value = m.estudiante_nombre || 'General'; document.getElementById('msgAsunto').value = m.asunto.startsWith('Re:') ? m.asunto : 'Re: ' + m.asunto;
+      document.getElementById('msgContenido').focus(); document.getElementById('formMensaje').scrollIntoView({ behavior: 'smooth' });
+    }
+    async function enviarMensaje(e) {
+      e.preventDefault();
+      const destEmail = document.getElementById('msgEmailDest').value.trim(), asunto = document.getElementById('msgAsunto').value.trim(), contenido = document.getElementById('msgContenido').value.trim();
+      await db.from('kinder_mensajes').insert([{ jardin_id: jardinActual.id, remitente_rol: usuarioActual.rol, remitente_nombre: usuarioActual.nombre_completo, remitente_email: usuarioActual.email, destinatario_rol: document.getElementById('msgDestinatario').value, destinatario_email: destEmail, estudiante_nombre: document.getElementById('msgEstudiante').value.trim() || 'General', asunto, contenido }]);
+      await dispararAlertaCorreo(destEmail, asunto, `Mensaje de ${usuarioActual.nombre_completo}:\n\n${contenido}`);
+      document.getElementById('msgAsunto').value = ''; document.getElementById('msgContenido').value = ''; mostrarToast('Mensaje enviado'); await recargarTodo();
+    }
+    async function marcarLeido(id) { await db.from('kinder_mensajes').update({ leido: true }).eq('id', id); await recargarTodo(); }
+
+    function renderPagosQR() {
+      document.getElementById('badgeAlertaHora').textContent = jardinActual?.alerta_pago_activa ? `🔔 Alerta diaria: ${jardinActual?.alerta_pago_hora || '08:00'}` : '🔕 Alerta pausada';
+      const lista = getEstudiantesVisibles().filter(e => e.estado_pago !== 'Al día');
+      const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(jardinActual?.pago_qr_url || 'https://ok-kinder.app/pago')}`;
+      document.getElementById('listaPagosPendientesQR').innerHTML = lista.length ? lista.map(e => { const c = calcularCobroEstudiante(e); return `<div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/40 flex items-center justify-between gap-4"><div class="space-y-1.5"><p class="font-bold">${e.nombre_completo}</p><p class="text-lg font-extrabold text-rose-600">${formatoCOP(c.total)}</p>${c.mora>0?`<p class="text-[11px] font-bold text-rose-700">Incluye mora: +${formatoCOP(c.mora)}</p>`:''}<div class="flex flex-wrap gap-2 pt-1"><button onclick="iniciarPagoPSE('${e.id}',${c.total})" class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold">Pagar PSE / Wompi</button>${usuarioActual.rol==='Directora'?`<button onclick="marcarPagado('${e.id}',${c.total})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Confirmar Pago</button>`:''}</div></div><img src="${qrImg}" alt="QR" class="w-24 h-24 rounded-xl border bg-white p-1 shrink-0"></div>`; }).join('') : `<div class="md:col-span-2 text-sm text-emerald-600 font-bold">✅ No hay pagos pendientes.</div>`;
+    }
+    async function marcarPagado(estId, monto) { await db.from('kinder_pagos').insert([{ jardin_id: jardinActual.id, estudiante_id: estId, concepto: 'Pensión', monto: monto || 250000, metodo_pago: 'Transferencia', fecha_pago: hoyISO }]); await db.from('kinder_estudiantes').update({ estado_pago: 'Al día' }).eq('id', estId); mostrarToast('✅ Pago registrado'); await recargarTodo(); }
+
+    async function cargarActividades() {
+      const { data } = await db.from('kinder_actividades').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false });
+      actividades = (data || []).filter(a => nivelPermitido(a.nivel));
+      document.getElementById('gridActividades').innerHTML = actividades.length ? actividades.map(a => `<div class="bg-white p-5 rounded-2xl border shadow-sm"><div class="flex justify-between text-xs font-bold mb-1"><span class="text-primary">${a.tipo}</span><span class="text-slate-400">${a.nivel}</span></div><h3 class="font-heading font-bold">${a.titulo}</h3><p class="text-sm text-slate-600 mt-1">${a.descripcion||''}</p><div class="mt-3 flex justify-between text-xs text-slate-400"><span>${a.fecha_entrega||''}</span>${a.enlace_archivo?`<a href="${a.enlace_archivo}" target="_blank" class="text-primary font-bold">📎 Ver archivo</a>`:''}</div></div>`).join('') : `<div class="md:col-span-2 bg-white p-6 rounded-2xl text-center text-slate-400">Sin actividades.</div>`;
+    }
+    async function guardarActividad(e) { e.preventDefault(); const file = document.getElementById('actArchivo').files[0], enlace_archivo = file ? await subirArchivoStorage(file, 'actividades') : null; await db.from('kinder_actividades').insert([{ jardin_id: jardinActual.id, tipo: document.getElementById('actTipo').value, nivel: document.getElementById('actNivel').value, titulo: document.getElementById('actTitulo').value.trim(), descripcion: document.getElementById('actDesc').value.trim(), fecha_entrega: document.getElementById('actFecha').value || null, enlace_archivo, es_alerta: true }]); e.target.reset(); mostrarToast('✅ Publicado'); await recargarTodo(); }
+
+    async function cargarSeguimientos() {
+      const { data } = await db.from('kinder_seguimientos').select('*').eq('jardin_id', jardinActual.id).order('created_at', { ascending: false });
+      const nombres = getEstudiantesVisibles().map(e => e.nombre_completo.toLowerCase());
+      seguimientos = usuarioActual.rol === 'Directora' ? (data || []) : (data || []).filter(s => nombres.some(n => n.includes(s.estudiante_nombre.toLowerCase()) || s.estudiante_nombre.toLowerCase().includes(n)));
+      document.getElementById('listaSeguimientos').innerHTML = seguimientos.length ? seguimientos.map(s => `<div class="bg-white p-4 rounded-2xl border shadow-sm flex justify-between"><div><span class="text-xs font-bold text-primary">${s.tipo}</span> • <strong>${s.estudiante_nombre}</strong><p class="text-sm text-slate-600 mt-1">${s.descripcion}</p></div><span class="px-2.5 py-1 h-fit rounded-full text-xs font-bold bg-slate-100">${s.estado}</span></div>`).join('') : `<div class="bg-white p-6 rounded-2xl text-center text-slate-400">Sin seguimientos.</div>`;
+    }
+    async function guardarSeguimiento(e) { e.preventDefault(); await db.from('kinder_seguimientos').insert([{ jardin_id: jardinActual.id, estudiante_nombre: document.getElementById('segEstudiante').value.trim(), tipo: document.getElementById('segTipo').value, estado: document.getElementById('segEstado').value, descripcion: document.getElementById('segDesc').value.trim(), creado_por: usuarioActual.nombre_completo }]); e.target.reset(); mostrarToast('✅ Guardado'); await recargarTodo(); }
+
+    async function cargarAsistencia() {
+      const fecha = document.getElementById('fechaAsistencia').value || hoyISO;
+      const { data } = await db.from('kinder_asistencia').select('*').eq('jardin_id', jardinActual.id).eq('fecha', fecha);
+      const mapa = {}; (data || []).forEach(a => mapa[a.estudiante_id] = a);
+      const esDoc = usuarioActual.rol !== 'Familiar', lista = getEstudiantesVisibles();
+      document.getElementById('tablaAsistencia').innerHTML = lista.length ? lista.map(e => {
+        const r = mapa[e.id] || { estado: 'Presente', alimentacion: 'Completa', siesta: 'Sí', observaciones: '' };
+        return `<tr><td class="p-3 font-bold">${e.nombre_completo}<div class="text-[11px] text-slate-400">${e.nivel}</div></td><td class="p-3"><select id="as_est_${e.id}" ${esDoc?'':'disabled'} class="border rounded px-2 py-1 text-xs"><option ${r.estado==='Presente'?'selected':''}>Presente</option><option ${r.estado==='Tarde'?'selected':''}>Tarde</option><option ${r.estado==='Ausente'?'selected':''}>Ausente</option></select></td><td class="p-3"><select id="as_ali_${e.id}" ${esDoc?'':'disabled'} class="border rounded px-2 py-1 text-xs"><option ${r.alimentacion==='Completa'?'selected':''}>Completa</option><option ${r.alimentacion==='Parcial'?'selected':''}>Parcial</option><option ${r.alimentacion==='No comió'?'selected':''}>No comió</option></select></td><td class="p-3"><select id="as_sie_${e.id}" ${esDoc?'':'disabled'} class="border rounded px-2 py-1 text-xs"><option ${r.siesta==='Sí'?'selected':''}>Sí</option><option ${r.siesta==='No'?'selected':''}>No</option></select></td><td class="p-3"><input id="as_obs_${e.id}" ${esDoc?'':'disabled'} value="${r.observaciones||''}" class="w-full border rounded px-2 py-1 text-xs"></td><td class="p-3 text-right" style="${esDoc?'':'display:none'}"><button onclick="guardarAsistenciaFila('${e.id}')" class="px-3 py-1 rounded bg-primary text-white text-xs font-bold">Guardar</button></td></tr>`;
+      }).join('') : `<tr><td colspan="6" class="p-6 text-center text-slate-400">Sin estudiantes.</td></tr>`;
+    }
+    async function guardarAsistenciaFila(estId) { const fecha = document.getElementById('fechaAsistencia').value || hoyISO; await db.from('kinder_asistencia').delete().eq('estudiante_id', estId).eq('fecha', fecha); await db.from('kinder_asistencia').insert([{ jardin_id: jardinActual.id, estudiante_id: estId, fecha, estado: document.getElementById('as_est_'+estId).value, alimentacion: document.getElementById('as_ali_'+estId).value, siesta: document.getElementById('as_sie_'+estId).value, observaciones: document.getElementById('as_obs_'+estId).value.trim() }]); mostrarToast('✅ Guardado'); }
+    function exportarPlanillaExcel() { const fecha = document.getElementById('fechaAsistencia').value || hoyISO; const ws = XLSX.utils.json_to_sheet(getEstudiantesVisibles().map(e => ({ Fecha: fecha, Estudiante: e.nombre_completo, Curso: e.nivel, Estado: document.getElementById('as_est_'+e.id)?.value || '' }))); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Planilla'); XLSX.writeFile(wb, `Planilla_${fecha}.xlsx`); }
+
+    async function guardarConfigAlertas(e) {
+      e.preventDefault();
+      const payload = { modulo_medicamentos: document.getElementById('cfgModuloMed').checked, dia_limite_pago: Number(document.getElementById('cfgDiaLimite').value) || 5, porcentaje_mora: Number(document.getElementById('cfgPorcentajeMora').value) || 0, alerta_pago_activa: document.getElementById('cfgAlertaActiva').checked, alerta_pago_hora: document.getElementById('cfgAlertaHora').value, wompi_public_key: document.getElementById('cfgWompiKey').value.trim(), pago_qr_url: document.getElementById('cfgQrUrl').value.trim(), webhook_correo_url: document.getElementById('cfgWebhookCorreo').value.trim() };
+      await db.from('kinder_jardines').update(payload).eq('id', jardinActual.id);
+      jardinActual = { ...jardinActual, ...payload }; aplicarUI(); mostrarToast('✅ Configuración guardada'); renderPagosQR();
+      if (usuarioActual.rol === 'Directora') renderDashboardDirectora();
+    }
+    async function actualizarPerfil(e) { e.preventDefault(); const nombre_completo = document.getElementById('editNombrePerfil').value.trim(); await db.from('kinder_usuarios').update({ nombre_completo }).eq('id', usuarioActual.id); usuarioActual.nombre_completo = nombre_completo; aplicarUI(); mostrarToast('✅ Perfil actualizado'); }
+    async function cambiarPassword(e) { e.preventDefault(); const { error } = await db.auth.updateUser({ password: document.getElementById('nuevaPass').value }); if (error) return mostrarToast('Error: ' + error.message); e.target.reset(); mostrarToast('✅ Contraseña actualizada'); }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+    }
+  </script>
+</body>
+</html>
