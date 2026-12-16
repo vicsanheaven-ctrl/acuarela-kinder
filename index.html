@@ -4,10 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jardín Infantil Acuarela</title>
-  <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#0284C7">
-  <link rel="icon" type="image/png" href="./icon-512.png">
-  <link rel="apple-touch-icon" href="./icon-512.png">
+  <script>
+    (function () {
+      const s = new URLSearchParams(window.location.search).get('sede') || (localStorage.getItem('acuarela_sede_logo') === 'logo-sede-2' ? '2' : '1');
+      const manifestFile = s === '2' ? './manifest-sede2.json' : './manifest-sede1.json';
+      const iconFile = s === '2' ? './logo-sede-2.png' : './logo-sede-1.png';
+      document.write('<link rel="manifest" href="' + manifestFile + '">');
+      document.write('<link rel="icon" type="image/png" href="' + iconFile + '">');
+      document.write('<link rel="apple-touch-icon" href="' + iconFile + '">');
+    })();
+  </script>
+  <meta name="theme-color" content="#2553A6">
+  <link rel="stylesheet" href="./acuarela-tema.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
