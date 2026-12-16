@@ -1,0 +1,174 @@
+/* ==================== IDENTIDAD VISUAL ÚNICA: JARDÍN INFANTIL ACUARELA ==================== */
+:root {
+  --acu-azul: #2553A6;
+  --acu-azul-oscuro: #1B3D7A;
+  --acu-turquesa: #0EA5E9;
+  --acu-verde: #16A34A;
+  --acu-fucsia: #F24C7C;
+  --acu-naranja: #F59E0B;
+  --acu-morado: #8B5CF6;
+  --primary: #2553A6;
+  --bg: #FFFDF8;
+  --text: #1E293B;
+}
+
+/* 1. FONDO PASTEL ACUARELA EN TODA LA APP (YA NO GRIS/BLANCO PLANO) */
+body {
+  background:
+    radial-gradient(circle at 8% 12%, rgba(37, 83, 166, 0.08), transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(242, 76, 124, 0.09), transparent 36%),
+    radial-gradient(circle at 88% 88%, rgba(22, 163, 74, 0.09), transparent 40%),
+    radial-gradient(circle at 12% 85%, rgba(245, 158, 11, 0.10), transparent 38%),
+    #FFFDF8 !important;
+  color: var(--text);
+}
+
+/* 2. FRANJA ARCOÍRIS ACUARELA EN LOGIN, MENÚ Y ENCABEZADO */
+#pantallaLogin > div,
+aside,
+header {
+  position: relative;
+}
+
+#pantallaLogin > div::before,
+aside::before {
+  content: "";
+  display: block;
+  height: 6px;
+  width: 100%;
+  background: linear-gradient(90deg, #E53935, #F59E0B, #16A34A, #0EA5E9, #2553A6, #8B5CF6, #F24C7C);
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 24px 24px 0 0;
+}
+
+aside::before {
+  border-radius: 0;
+}
+
+/* 3. PANTALLA DE LOGIN VIBRANTE */
+#pantallaLogin {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(37, 83, 166, 0.22), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(242, 76, 124, 0.20), transparent 42%),
+    radial-gradient(circle at 20% 85%, rgba(245, 158, 11, 0.22), transparent 42%),
+    radial-gradient(circle at 85% 85%, rgba(22, 163, 74, 0.20), transparent 42%),
+    #FFFDF9 !important;
+}
+
+#pantallaLogin > div {
+  overflow: hidden;
+  border: 2px solid rgba(37, 83, 166, 0.14) !important;
+  box-shadow: 0 20px 45px rgba(37, 83, 166, 0.12) !important;
+}
+
+/* 4. MENÚ LATERAL CÁLIDO Y COLORIDO */
+aside {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF2 60%, #F5F9FF 100%) !important;
+  border-right: 2px solid rgba(37, 83, 166, 0.12) !important;
+}
+
+.nav-btn {
+  border-left: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  background-color: #FEF3C7 !important; /* Amarillo suave acuarela al pasar el mouse */
+  color: #1B3D7A !important;
+  border-left-color: var(--acu-naranja);
+}
+
+.nav-btn.active,
+.subtab-btn.active {
+  background: linear-gradient(135deg, var(--acu-azul), var(--acu-turquesa)) !important;
+  color: #ffffff !important;
+  border-left-color: var(--acu-naranja) !important;
+  box-shadow: 0 6px 14px rgba(37, 83, 166, 0.25);
+}
+
+/* 5. ENCABEZADO SUPERIOR CON IDENTIDAD ACUARELA */
+header {
+  background: linear-gradient(90deg, #FFFFFF 0%, #F0F9FF 50%, #FFF7ED 100%) !important;
+  border-bottom: 2px solid rgba(245, 158, 11, 0.25) !important;
+}
+
+header .bg-primary {
+  background: linear-gradient(135deg, var(--acu-azul) 0%, var(--acu-morado) 100%) !important;
+  border-bottom: 3px solid var(--acu-naranja);
+}
+
+/* 6. BOTONES PRINCIPALES CON DEGRADADO ACUARELA */
+.bg-primary {
+  background: linear-gradient(135deg, var(--acu-azul), var(--acu-turquesa)) !important;
+  box-shadow: 0 4px 12px rgba(37, 83, 166, 0.22);
+}
+
+.bg-primary:hover {
+  background: linear-gradient(135deg, var(--acu-azul-oscuro), var(--acu-azul)) !important;
+  transform: translateY(-1px);
+}
+
+/* 7. TÍTULOS DE CADA SECCIÓN CON ACENTO MULTICOLOR */
+main section > h2,
+main section > div > h2,
+main section > div > div > h2 {
+  color: var(--acu-azul) !important;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 4px;
+}
+
+main section > h2::after,
+main section > div > h2::after,
+main section > div > div > h2::after {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 68px;
+  margin-top: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--acu-fucsia), var(--acu-naranja), var(--acu-verde));
+}
+
+/* 8. TARJETAS CON TOQUE DE COLOR (DEJAN DE SER CAJAS BLANCAS PLANAS) */
+main .bg-white {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(37, 83, 166, 0.14) !important;
+  box-shadow: 0 6px 18px rgba(37, 83, 166, 0.06) !important;
+}
+
+/* Tarjetas del Tablero con borde superior de distintos colores del logo */
+#sec-tablero > div:nth-child(1) { border-top: 4px solid var(--acu-azul) !important; }
+#sec-tablero > div:nth-child(2) > div:nth-child(1) { border-top: 4px solid var(--acu-naranja) !important; }
+#sec-tablero > div:nth-child(2) > div:nth-child(2) { border-top: 4px solid var(--acu-fucsia) !important; }
+#sec-tablero > div:nth-child(3) > div:nth-child(1) { border-top: 4px solid var(--acu-verde) !important; }
+#sec-tablero > div:nth-child(3) > div:nth-child(2) { border-top: 4px solid var(--acu-morado) !important; }
+
+/* Tarjetas KPI del Dashboard Directora con fondos pastel de cada color */
+#sec-dashboard .grid.sm\:grid-cols-3 > div:nth-child(1) {
+  background: linear-gradient(135deg, #F0FDF4, #DCFCE7) !important;
+  border: 2px solid #86EFAC !important;
+}
+#sec-dashboard .grid.sm\:grid-cols-3 > div:nth-child(2) {
+  background: linear-gradient(135deg, #FFF1F2, #FFE4E6) !important;
+  border: 2px solid #FDA4AF !important;
+}
+#sec-dashboard .grid.sm\:grid-cols-3 > div:nth-child(3) {
+  background: linear-gradient(135deg, #EFF6FF, #DBEAFE) !important;
+  border: 2px solid #93C5FD !important;
+}
+
+/* 9. TABLAS CON ENCABEZADO SUAVE ACUARELA */
+table thead {
+  background: linear-gradient(90deg, #EFF6FF, #FDF2F8, #FEFCE8) !important;
+  color: var(--acu-azul) !important;
+}
+
+/* 10. CAMPOS DE TEXTO AL HACER CLIC */
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--acu-fucsia) !important;
+  box-shadow: 0 0 0 3px rgba(242, 76, 124, 0.18) !important;
+}
