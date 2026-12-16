@@ -100,6 +100,7 @@
         <button onclick="mostrarSeccion('archivos')" data-sec="archivos" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📁</span> Archivos Generales</button>
         <button onclick="mostrarSeccion('asistencia')" data-sec="asistencia" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>📋</span> Planillas y Asistencia</button>
         <button onclick="mostrarSeccion('admisiones')" data-sec="admisiones" data-roles="Directora,Docente" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>👧</span> <span id="lblMenuAlumnos">Alumnos y Carga Excel</span></button>
+        <button onclick="mostrarSeccion('gestion-docente')" data-sec="gestion-docente" data-roles="Directora,Docente" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>👩‍🏫</span> HV y Proyectos</button>
         <button onclick="mostrarSeccion('usuarios')" data-sec="usuarios" data-roles="Directora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>🔐</span> Maestras y Usuarios</button>
         <button onclick="mostrarSeccion('alertas')" data-sec="alertas" data-roles="Directora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>⚙️</span> Configuración y Alertas</button>
         <button onclick="mostrarSeccion('perfil')" data-sec="perfil" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>👤</span> Mi Perfil</button>
@@ -369,7 +370,7 @@
             <form onsubmit="guardarAlbum(event)" class="solo-docente bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
               <input type="text" id="albTitulo" required placeholder="Título del taller *" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm">
               <select id="albNivel" class="select-curso-docente border rounded-xl px-3 py-2 text-sm"></select>
-              <input type="file" id="albArchivo" accept="image/*" required class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+              <input type="file" id="albArchivo" accept="image/*,video/*" required class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
               <input type="text" id="albDesc" placeholder="Descripción breve" class="sm:col-span-3 border rounded-xl px-3 py-2 text-sm">
               <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold">+ Subir Foto</button>
             </form>
@@ -552,6 +553,46 @@
           </div>
         </section>
 
+        <!-- ==================== 11B. GESTIÓN DOCENTE (HV Y PROYECTOS MENSUALES) ==================== -->
+        <section id="sec-gestion-docente" class="seccion hidden space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">Repositorio Docente y Proyectos Mensuales</h2>
+            <p class="text-sm text-slate-500">Todos los documentos de esta sección deben subirse únicamente en formato <strong>.PDF</strong>.</p>
+          </div>
+
+          <!-- A) HOJA DE VIDA Y CERTIFICACIONES -->
+          <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg text-slate-800">📁 Hoja de Vida y Certificaciones de Estudio</h3>
+            <form onsubmit="subirDocDocente(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select id="docDocenteTipo" class="border rounded-xl px-3 py-2 text-sm font-bold">
+                <option value="Hoja de Vida">Hoja de Vida</option>
+                <option value="Certificación de Estudio">Certificación de Estudio</option>
+                <option value="Otro Certificado">Otro Certificado</option>
+              </select>
+              <input type="text" id="docDocenteNombre" required placeholder="Ej: Diploma Licenciatura en Pedagogía *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="file" id="docDocentePdf" accept=".pdf,application/pdf" required class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+              <div class="sm:col-span-3 flex justify-end">
+                <button type="submit" id="btnSubirDocDocente" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">📎 Subir al Repositorio</button>
+              </div>
+            </form>
+            <div id="listaDocsDocentes" class="space-y-3 pt-2"></div>
+          </div>
+
+          <!-- B) PROYECTOS MENSUALES -->
+          <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg text-slate-800">📘 Proyectos Mensuales por Curso</h3>
+            <form onsubmit="subirProyectoMensual(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <select id="proyCurso" class="select-curso-docente border rounded-xl px-3 py-2 text-sm font-bold"></select>
+              <input type="text" id="proyMes" required placeholder="Mes (Ej: Febrero 2027) *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="text" id="proyTitulo" required placeholder="Título del proyecto *" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="file" id="proyArchivoPdf" accept=".pdf,application/pdf" required class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+              <div class="sm:col-span-4 flex justify-end">
+                <button type="submit" id="btnSubirProyecto" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">📎 Publicar Proyecto PDF</button>
+              </div>
+            </form>
+            <div id="listaProyectosMensuales" class="space-y-3 pt-2"></div>
+          </div>
+        </section>
         <!-- ==================== 12. CONFIGURACIÓN Y ALERTAS ==================== -->
         <section id="sec-alertas" class="seccion hidden space-y-6">
           <h2 class="text-2xl font-extrabold text-slate-800">Configuración del Jardín, Mora y Alertas</h2>
@@ -814,7 +855,7 @@
       await Promise.all([
         cargarPagos(), cargarGastos(), cargarActividades(), cargarMensajes(), cargarUsuarios(),
         cargarArchivos(), cargarSeguimientos(), cargarCirculares(), cargarMinuta(), cargarAlbum(),
-        cargarAutorizados(), cargarMedicamentos(), cargarDocsMatricula(), cargarInformesPeriodo()
+        cargarAutorizados(), cargarMedicamentos(), cargarDocsMatricula(), cargarInformesPeriodo(), cargarDocsDocentes(), cargarProyectosMensuales()
       ]);
       await cargarAsistencia();
       renderTablero();
@@ -1216,5 +1257,6 @@
   </script>
   <script src="acuarela-bloque-a.js"></script>
   <script src="acuarela-bloque-b.js"></script>
+  <script src="acuarela-bloque-c.js"></script>
 </body>
 </html>
