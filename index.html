@@ -99,7 +99,7 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">Contraseña</label>
           <input type="password" id="authPassword" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-sky-500">
         </div>
-        <button type="submit" id="btnAuthSubmit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow-sm hover:opacity-95 transition">Entrar a OK-Kinder</button>
+        <button type="submit" id="btnAuthSubmit" class="w-full py-3 rounded-xl bg-primary text-white font-bold text-sm shadow-sm hover:opacity-95 transition">Ingresar</button>
       </form>
       <div class="relative flex items-center py-1">
         <div class="flex-grow border-t border-slate-200"></div>
@@ -890,7 +890,7 @@
       document.getElementById('campoNombreRegistro').classList.toggle('hidden', m === 'login');
       document.getElementById('tabIngresar').className = m === 'login' ? 'py-2 rounded-lg bg-white text-slate-800 shadow-sm' : 'py-2 rounded-lg text-slate-500';
       document.getElementById('tabRegistro').className = m === 'registro' ? 'py-2 rounded-lg bg-white text-slate-800 shadow-sm' : 'py-2 rounded-lg text-slate-500';
-      document.getElementById('btnAuthSubmit').textContent = m === 'login' ? 'Entrar a OK-Kinder' : 'Crear mi cuenta';
+      document.getElementById('btnAuthSubmit').textContent = m === 'login' ? 'Ingresar' : 'Crear mi cuenta';
     }
     async function manejarAuth(e) {
       e.preventDefault();
