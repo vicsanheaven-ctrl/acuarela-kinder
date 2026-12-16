@@ -1,6 +1,6 @@
 {
   "name": "Acuarela - Sueños y Experiencias",
-  "short_name": "Acuarela S2",
+  "short_name": "Acuarela",
   "start_url": "./index.html?sede=2",
   "scope": "./",
   "display": "standalone",
