@@ -17,17 +17,49 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root {
-      --primary: #2563eb;          /* Color principal del logo */
-      --color-secundario: #f59e0b; /* Color de acento */
+      /* PALETA ACUARELA (Reemplaza estos 3 códigos si quieres ajustar el tono exacto del logo) */
+      --primary: #0ea5e9;       /* Color principal (botones, pestaña activa, encabezado) */
+      --primary-dark: #0284c7;  /* Tono oscuro al pasar el mouse */
+      --secondary: #f59e0b;     /* Color de acento (detalles, alertas, badges) */
+      --accent: #ec4899;        /* Toque acuarela (degradado sutil en login y bordes) */
       --bg: #f8fafc;
       --text: #1e293b;
     }
+
     body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); }
     h1, h2, h3, .font-heading { font-family: 'Nunito', sans-serif; }
-    .bg-primary { background-color: var(--primary); }
-    .text-primary { color: var(--primary); }
-    .nav-btn.active, .subtab-btn.active { background-color: var(--primary); color: #ffffff; }
+
+    /* Botones y textos principales */
+    .bg-primary { background-color: var(--primary) !important; }
+    .bg-primary:hover { background-color: var(--primary-dark) !important; }
+    .text-primary { color: var(--primary) !important; }
+
+    /* Menú lateral activo con degradado sutil */
+    .nav-btn.active, .subtab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+    }
     .nav-btn.active span { color: #ffffff; }
+
+    /* Fondo único estilo Acuarela en la pantalla de Login */
+    #pantallaLogin {
+      background: radial-gradient(circle at top left, color-mix(in srgb, var(--primary) 18%, white), transparent 50%),
+                  radial-gradient(circle at bottom right, color-mix(in srgb, var(--secondary) 20%, white), transparent 50%),
+                  radial-gradient(circle at top right, color-mix(in srgb, var(--accent) 12%, white), #ffffff 60%);
+    }
+
+    /* Barra superior del usuario con identidad de marca */
+    header .bg-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+    }
+
+    /* Enfoque de inputs con el color del jardín */
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+    }
   </style>
 </head>
 <body class="min-h-screen">
