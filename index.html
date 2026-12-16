@@ -350,6 +350,7 @@
             <button onclick="mostrarSubtab('album')" data-sub="album" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">📸 Álbum Evidencias</button>
             <button onclick="mostrarSubtab('autorizados')" data-sub="autorizados" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">🛡️ Autorizados Recoger</button>
             <button onclick="mostrarSubtab('certificados')" data-sub="certificados" id="tabBtnCertificados" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">📜 Certificados</button>
+            <button onclick="mostrarSubtab('informes')" data-sub="informes" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">📑 Informes por Periodo</button>
             <button onclick="mostrarSubtab('medicamentos')" data-sub="medicamentos" id="tabBtnMedicamentos" class="hidden subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">💊 Medicamentos</button>
           </div>
 
@@ -390,7 +391,22 @@
           <div id="sub-certificados" class="subtab-panel hidden space-y-4">
             <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4"><h3 class="font-heading font-bold text-slate-800">Generar Certificados</h3><div id="listaCertificados" class="divide-y divide-slate-100"></div></div>
           </div>
-
+<div id="sub-informes" class="subtab-panel hidden space-y-4">
+            <form onsubmit="guardarInformePeriodo(event)" class="solo-docente bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div class="sm:col-span-4"><h3 class="font-heading font-bold text-slate-800">Subir Informe por Periodo (Solo PDF)</h3></div>
+              <select id="infEstudianteId" required class="border rounded-xl px-3 py-2 text-sm"></select>
+              <select id="infPeriodo" class="border rounded-xl px-3 py-2 text-sm font-bold">
+                <option value="Periodo 1">Periodo 1</option>
+                <option value="Periodo 2">Periodo 2</option>
+                <option value="Periodo 3">Periodo 3</option>
+                <option value="Periodo 4">Periodo 4</option>
+              </select>
+              <input type="number" id="infAnio" value="2027" class="border rounded-xl px-3 py-2 text-sm">
+              <input type="file" id="infArchivoPdf" accept=".pdf,application/pdf" required class="border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+              <div class="sm:col-span-4 flex justify-end"><button type="submit" id="btnSubirInforme" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">📎 Subir Informe PDF</button></div>
+            </form>
+            <div id="listaInformesPeriodo" class="space-y-3"></div>
+          </div>
           <div id="sub-medicamentos" class="subtab-panel hidden space-y-4">
             <form onsubmit="guardarMedicamento(event)" class="bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input type="text" id="medEst" required placeholder="Nombre niño(a) *" class="border rounded-xl px-3 py-2 text-sm">
@@ -798,7 +814,7 @@
       await Promise.all([
         cargarPagos(), cargarGastos(), cargarActividades(), cargarMensajes(), cargarUsuarios(),
         cargarArchivos(), cargarSeguimientos(), cargarCirculares(), cargarMinuta(), cargarAlbum(),
-        cargarAutorizados(), cargarMedicamentos(), cargarDocsMatricula()
+        cargarAutorizados(), cargarMedicamentos(), cargarDocsMatricula(), cargarInformesPeriodo()
       ]);
       await cargarAsistencia();
       renderTablero();
@@ -1199,5 +1215,6 @@
     }
   </script>
   <script src="acuarela-bloque-a.js"></script>
+  <script src="acuarela-bloque-b.js"></script>
 </body>
 </html>
