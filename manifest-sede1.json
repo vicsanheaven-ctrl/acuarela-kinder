@@ -4,7 +4,7 @@
   "start_url": "./sede1.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "theme_color": "#2553A6",
   "icons": [
     {
       "src": "logo-sede-1.png",
