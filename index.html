@@ -289,6 +289,15 @@
             </div>
             <div id="listaPagosPendientesQR" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
+          <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-3">
+            <h3 class="font-heading font-bold text-base text-slate-800">🧾 Historial de Pagos y Recibos de Caja</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500"><tr><th class="p-3">Fecha</th><th class="p-3">Estudiante</th><th class="p-3">Concepto</th><th class="p-3">Valor</th><th class="p-3 text-right">Recibo</th></tr></thead>
+                <tbody id="tablaHistorialPagosPadre" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
 
           <form onsubmit="guardarActividad(event)" class="solo-docente bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="lg:col-span-4"><h3 class="font-heading font-bold text-slate-800">Publicar Tarea, Trabajo o Actividad</h3></div>
@@ -373,6 +382,7 @@
             <button onclick="mostrarSubtab('autorizados')" data-sub="autorizados" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">🛡️ Autorizados Recoger</button>
             <button onclick="mostrarSubtab('certificados')" data-sub="certificados" id="tabBtnCertificados" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">📜 Certificados</button>
             <button onclick="mostrarSubtab('informes')" data-sub="informes" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">📑 Informes por Periodo</button>
+            <button onclick="mostrarSubtab('carnet')" data-sub="carnet" class="subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">🪪 Carnet Digital</button>
             <button onclick="mostrarSubtab('medicamentos')" data-sub="medicamentos" id="tabBtnMedicamentos" class="hidden subtab-btn px-4 py-2 rounded-xl text-xs font-bold text-slate-600">💊 Medicamentos</button>
           </div>
 
@@ -413,6 +423,12 @@
           <div id="sub-certificados" class="subtab-panel hidden space-y-4">
             <div class="bg-white p-6 rounded-2xl border shadow-sm space-y-4"><h3 class="font-heading font-bold text-slate-800">Generar Certificados</h3><div id="listaCertificados" class="divide-y divide-slate-100"></div></div>
           </div>
+<div class="sm:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border">
+                <div><label class="text-[10px] font-bold text-slate-500">Cognitiva</label><select id="valCognitiva" class="w-full border rounded-lg px-2 py-1 text-xs font-bold"><option>Logrado</option><option>En proceso</option><option>Requiere apoyo</option></select></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Comunicativa</label><select id="valComunicativa" class="w-full border rounded-lg px-2 py-1 text-xs font-bold"><option>Logrado</option><option>En proceso</option><option>Requiere apoyo</option></select></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Socioafectiva</label><select id="valSocioafectiva" class="w-full border rounded-lg px-2 py-1 text-xs font-bold"><option>Logrado</option><option>En proceso</option><option>Requiere apoyo</option></select></div>
+                <div><label class="text-[10px] font-bold text-slate-500">Corporal</label><select id="valCorporal" class="w-full border rounded-lg px-2 py-1 text-xs font-bold"><option>Logrado</option><option>En proceso</option><option>Requiere apoyo</option></select></div>
+              </div>
 <div id="sub-informes" class="subtab-panel hidden space-y-4">
             <form onsubmit="guardarInformePeriodo(event)" class="solo-docente bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="sm:col-span-3"><h3 class="font-heading font-bold text-slate-800">📝 Diligenciar Informe por Periodo</h3></div>
@@ -438,6 +454,10 @@
               </div>
             </form>
             <div id="listaInformesPeriodo" class="space-y-3"></div>
+  <div id="sub-carnet" class="subtab-panel hidden space-y-4">
+            <h3 class="font-heading font-bold text-slate-800">Carnet Estudiantil Digital (Escaneo en Portería)</h3>
+            <div id="gridCarnetsDigitales" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
           </div>
           <div id="sub-medicamentos" class="subtab-panel hidden space-y-4">
             <form onsubmit="guardarMedicamento(event)" class="bg-white p-5 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -648,6 +668,17 @@
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Llave Pública Wompi del Jardín (PSE)</label><input type="text" id="cfgWompiKey" placeholder="pub_prod_... o pub_test_..." class="w-full border rounded-xl px-3 py-2 text-sm"></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Enlace QR / Transferencia</label><input type="url" id="cfgQrUrl" placeholder="https://checkout.wompi.co/l/..." class="w-full border rounded-xl px-3 py-2 text-sm"></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">URL del Motor de Correos (Google Apps Script)</label><input type="url" id="cfgWebhookCorreo" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border rounded-xl px-3 py-2 text-sm"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">✍️ Firma Escaneada Directora (PNG)</label>
+                <input type="file" accept="image/png,image/jpeg" onchange="subirFirmaDirectora(event)" class="w-full border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+                <img id="prevFirmaDirectora" class="hidden h-12 mt-2 border rounded p-1">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">📲 Imagen QR Bancolombia del Jardín</label>
+                <input type="file" accept="image/png,image/jpeg" onchange="subirImagenQRBancolombia(event)" class="w-full border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
+              </div>
+            </div>
             <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold">Guardar Configuración</button>
           </form>
         </section>
@@ -1310,11 +1341,28 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
     }
   </script>
+  <!-- MODAL PAGO QR BANCOLOMBIA AUTOMÁTICO -->
+  <div id="modalQRBancolombia" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+      <h3 class="font-heading font-extrabold text-lg text-slate-800">📲 Pagar con QR Bancolombia</h3>
+      <p id="qrModalConcepto" class="text-xs font-bold text-primary"></p>
+      <img id="qrModalImg" src="" alt="QR Bancolombia" class="w-52 h-52 mx-auto rounded-2xl border p-2">
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-3">
+        <p class="text-[11px] text-amber-800 font-bold">Transfiere este VALOR EXACTO para validación automática:</p>
+        <p id="qrModalMonto" class="text-2xl font-heading font-black text-slate-900 mt-1">$0</p>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="verificarEstadoPagoModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✓ Ya pagué — Verificar y Descargar</button>
+        <button onclick="document.getElementById('modalQRBancolombia').classList.add('hidden')" class="w-full py-2 rounded-xl border text-xs font-bold text-slate-500">Cerrar</button>
+      </div>
+    </div>
+  </div>
   <script src="acuarela-bloque-a.js"></script>
   <script src="acuarela-bloque-b.js"></script>
   <script src="acuarela-bloque-c.js"></script>
   <script src="acuarela-bloque-d.js"></script>
   <script src="acuarela-mejoras.js"></script>
   <script src="acuarela-certificados.js"></script>
+  <script src="acuarela-pro.js"></script>
 </body>
 </html>
