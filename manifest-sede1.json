@@ -1,6 +1,6 @@
 {
   "name": "Acuarela - Construyendo Sueños",
-  "short_name": "Acuarela S1",
+  "short_name": "Acuarela",
   "start_url": "./index.html?sede=1",
   "scope": "./",
   "display": "standalone",
