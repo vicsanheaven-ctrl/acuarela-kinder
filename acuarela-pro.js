@@ -320,3 +320,25 @@ recargarTodo = async function () {
   renderHistorialPagosPadres();
   renderCarnetDigital();
 };
+// 7. LÍMITE MÁXIMO DE 3 PERSONAS AUTORIZADAS A RECOGER POR ESTUDIANTE
+const _guardarAutorizadoOrig = guardarAutorizado;
+guardarAutorizado = async function (e) {
+  e.preventDefault();
+  const nombreEst = document.getElementById('autEstudiante').value.trim().toLowerCase();
+  const existentes = autorizados.filter(a => a.estudiante_nombre.trim().toLowerCase() === nombreEst);
+
+  if (existentes.length >= 3) {
+    return mostrarToast('⚠️ Máximo 3 personas autorizadas por estudiante. Elimina una para agregar otra.');
+  }
+  await _guardarAutorizadoOrig(e);
+  renderCarnetDigital();
+};
+
+// 8. RENDERIZAR CARNET DIGITAL CADA VEZ QUE SE TOCA LA PESTAÑA
+const _mostrarSubtabOrigPro = mostrarSubtab;
+mostrarSubtab = function (sub) {
+  _mostrarSubtabOrigPro(sub);
+  if (sub === 'carnet') {
+    renderCarnetDigital();
+  }
+};
