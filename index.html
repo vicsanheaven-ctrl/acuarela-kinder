@@ -167,7 +167,8 @@
       </header>
 
       <main class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto space-y-6">
-
+<!-- SELECTOR GLOBAL DE SEDES (SOLO DIRECTORA) -->
+        <div id="barraSelectorSedesDirectora" class="hidden flex flex-wrap items-center gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm"></div>
         <!-- ==================== 1. TABLERO ==================== -->
         <section id="sec-tablero" class="seccion space-y-6">
           <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -709,7 +710,22 @@
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Llave Pública Wompi del Jardín (PSE)</label><input type="text" id="cfgWompiKey" placeholder="pub_prod_... o pub_test_..." class="w-full border rounded-xl px-3 py-2 text-sm"></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">Enlace QR / Transferencia</label><input type="url" id="cfgQrUrl" placeholder="https://checkout.wompi.co/l/..." class="w-full border rounded-xl px-3 py-2 text-sm"></div>
             <div><label class="block text-xs font-bold text-slate-600 mb-1">URL del Motor de Correos (Google Apps Script)</label><input type="url" id="cfgWebhookCorreo" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border rounded-xl px-3 py-2 text-sm"></div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t">
+            <div class="p-4 rounded-xl bg-slate-50 border space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">🏫 Selecciona la Sede para subir su Firma y QR propios:</label>
+                <select id="cfgSedeFirmaSelect" class="w-full border rounded-xl px-3 py-2 text-sm font-bold bg-white"></select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">✍️ Firma Escaneada de esta Sede (PNG)</label>
+                  <input type="file" accept="image/png,image/jpeg" onchange="subirFirmaPorSede(event)" class="w-full border rounded-xl px-2 py-1.5 text-xs bg-white">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">📲 Imagen QR Bancolombia de esta Sede</label>
+                  <input type="file" accept="image/png,image/jpeg" onchange="subirQRPorSede(event)" class="w-full border rounded-xl px-2 py-1.5 text-xs bg-white">
+                </div>
+              </div>
+            </div>
               <div>
                 <label class="block text-xs font-bold text-slate-600 mb-1">✍️ Firma Escaneada Directora (PNG)</label>
                 <input type="file" accept="image/png,image/jpeg" onchange="subirFirmaDirectora(event)" class="w-full border rounded-xl px-2 py-1.5 text-xs bg-slate-50">
@@ -1405,6 +1421,7 @@
   <script src="acuarela-mejoras.js"></script>
   <script src="acuarela-certificados.js"></script>
   <script src="acuarela-pro.js"></script>
+  <script src="acuarela-sedes-global.js"></script>
  <script>
     (function () {
       const params = new URLSearchParams(window.location.search);
