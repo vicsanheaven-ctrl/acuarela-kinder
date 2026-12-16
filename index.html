@@ -1365,19 +1365,46 @@
   <script src="acuarela-mejoras.js"></script>
   <script src="acuarela-certificados.js"></script>
   <script src="acuarela-pro.js"></script>
-  <script>
-  (function () {
-    const logo = localStorage.getItem('acuarela_sede_logo') || 'logo-sede-1.png';
-    const sede = localStorage.getItem('acuarela_sede_nombre') || 'Construyendo Sueños';
-    const imgLogin = document.getElementById('logoLoginAcuarela');
-    const imgHeader = document.getElementById('logo-jardin-header');
-    const txtSede = document.getElementById('nombre-sede-header');
-    const subLogin = document.getElementById('subtituloSedeLogin');
-    if (imgLogin) imgLogin.src = logo;
-    if (imgHeader) imgHeader.src = logo;
-    if (txtSede) txtSede.textContent = sede;
-    if (subLogin) subLogin.textContent = 'Sede: ' + sede;
-  })();
-</script>
+ <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const sedeParam = params.get('sede');
+
+      let sede = localStorage.getItem('acuarela_sede_nombre') || 'Construyendo Sueños';
+      let logoBase = localStorage.getItem('acuarela_sede_logo') || 'logo-sede-1';
+
+      if (sedeParam === '1') {
+        sede = 'Construyendo Sueños';
+        logoBase = 'logo-sede-1';
+      } else if (sedeParam === '2') {
+        sede = 'Construyendo Sueños y Experiencias';
+        logoBase = 'logo-sede-2';
+      }
+
+      localStorage.setItem('acuarela_sede_nombre', sede);
+      localStorage.setItem('acuarela_sede_logo', logoBase);
+
+      // Carga automática: prueba .png y si no existe cambia automáticamente a .jpg
+      function cargarLogoSeguro(imgEl) {
+        if (!imgEl) return;
+        const baseLimpia = logoBase.replace(/\.(png|jpg|jpeg)$/i, '');
+        imgEl.onerror = function () {
+          if (!this.dataset.triedJpg) {
+            this.dataset.triedJpg = '1';
+            this.src = './' + baseLimpia + '.jpg';
+          }
+        };
+        imgEl.src = './' + baseLimpia + '.png';
+      }
+
+      cargarLogoSeguro(document.getElementById('logoLoginAcuarela'));
+      cargarLogoSeguro(document.getElementById('logo-jardin-header'));
+
+      const txtSede = document.getElementById('nombre-sede-header');
+      const subLogin = document.getElementById('subtituloSedeLogin');
+      if (txtSede) txtSede.textContent = sede;
+      if (subLogin) subLogin.textContent = 'Sede: ' + sede;
+    })();
+  </script>
 </body>
 </html>
