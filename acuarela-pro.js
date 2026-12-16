@@ -342,32 +342,6 @@ mostrarSubtab = function (sub) {
     renderCarnetDigital();
   }
 };
-// 9. BLINDAJE: ELIMINAR BLOQUES DE VALORACIONES SUELTOS Y OCULTAR A PADRES
-function limpiarValoracionesSueltas() {
-  document.querySelectorAll('#valCognitiva').forEach(el => {
-    const caja = el.closest('.grid');
-    const dentroDeFormInforme = el.closest('#sub-informes form');
-    // Si quedó fuera del formulario de informes, se elimina de la pantalla
-    if (!dentroDeFormInforme && caja) {
-      caja.remove();
-    } else if (usuarioActual?.rol === 'Familiar' && caja) {
-      // Si es padre/familiar, nunca puede verlo
-      caja.style.display = 'none';
-    }
-  });
-}
-
-const _aplicarUIOrigBlindaje = aplicarUI;
-aplicarUI = function () {
-  _aplicarUIOrigBlindaje();
-  limpiarValoracionesSueltas();
-};
-
-const _mostrarSubtabOrigBlindaje = mostrarSubtab;
-mostrarSubtab = function (sub) {
-  _mostrarSubtabOrigBlindaje(sub);
-  limpiarValoracionesSueltas();
-};
 // 9. BLINDAJE TOTAL: ELIMINAR CAMPOS DE INFORMES SUELTOS Y OCULTAR FORMULARIO A PADRES
 function limpiarFormularioInformesSuelto() {
   const idsInforme = [
