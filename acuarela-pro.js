@@ -368,3 +368,54 @@ mostrarSubtab = function (sub) {
   _mostrarSubtabOrigBlindaje(sub);
   limpiarValoracionesSueltas();
 };
+// 9. BLINDAJE TOTAL: ELIMINAR CAMPOS DE INFORMES SUELTOS Y OCULTAR FORMULARIO A PADRES
+function limpiarFormularioInformesSuelto() {
+  const idsInforme = [
+    'valCognitiva', 'valComunicativa', 'valSocioafectiva', 'valCorporal',
+    'infCognitiva', 'infComunicativa', 'infSocioafectiva', 'infCorporal',
+    'infObservaciones', 'infArchivoPdf', 'btnSubirInforme', 'infEstudianteId', 'infPeriodo', 'infAnio'
+  ];
+
+  idsInforme.forEach(id => {
+    document.querySelectorAll('#' + id).forEach(el => {
+      const dentroDeSubInformes = el.closest('#sub-informes');
+      const formPadre = el.closest('form');
+
+      // 1) Si quedó suelto fuera de #sub-informes, eliminarlo de la pantalla
+      if (!dentroDeSubInformes) {
+        const contenedor = el.closest('div.sm\\:col-span-2, div.sm\\:col-span-3, div.flex, div.grid');
+        if (contenedor && !contenedor.closest('.subtab-panel') && contenedor.id !== 'sec-familia') {
+          contenedor.remove();
+        } else {
+          el.remove();
+        }
+        return;
+      }
+
+      // 2) Si el usuario es Familiar (Padre), ocultar por completo el formulario de creación
+      if (usuarioActual?.rol === 'Familiar' && formPadre) {
+        formPadre.style.display = 'none';
+      }
+    });
+  });
+
+  // Asegurar que la lista de informes solo se vea dentro de #sub-informes
+  document.querySelectorAll('#listaInformesPeriodo').forEach(el => {
+    if (!el.closest('#sub-informes')) el.remove();
+  });
+}
+
+const _aplicarUIOrigBlindaje = aplicarUI;
+aplicarUI = function () {
+  _aplicarUIOrigBlindaje();
+  limpiarFormularioInformesSuelto();
+};
+
+const _mostrarSubtabOrigBlindaje = mostrarSubtab;
+mostrarSubtab = function (sub) {
+  _mostrarSubtabOrigBlindaje(sub);
+  limpiarFormularioInformesSuelto();
+};
+
+// Ejecutar también al cargar la página
+window.addEventListener('load', () => setTimeout(limpiarFormularioInformesSuelto, 500));
