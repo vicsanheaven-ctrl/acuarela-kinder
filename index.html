@@ -14,6 +14,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     :root {
       --primary: #2563eb;          /* Color principal del logo */
@@ -104,6 +105,7 @@
         <button onclick="mostrarSeccion('usuarios')" data-sec="usuarios" data-roles="Directora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>🔐</span> Maestras y Usuarios</button>
         <button onclick="mostrarSeccion('alertas')" data-sec="alertas" data-roles="Directora" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>⚙️</span> Configuración y Alertas</button>
         <button onclick="mostrarSeccion('perfil')" data-sec="perfil" data-roles="Directora,Docente,Familiar" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 whitespace-nowrap transition"><span>👤</span> Mi Perfil</button>
+        <button id="btnMenuSuperadmin" onclick="mostrarSeccion('superadmin')" data-sec="superadmin" data-roles="Directora,Docente,Familiar" style="display:none;" class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 whitespace-nowrap transition"><span>🛡️</span> Superadmin / Cierre</button>
       </nav>
     </aside>
 
@@ -634,7 +636,26 @@
             </form>
           </div>
         </section>
+<!-- ==================== 14. PANEL SUPERADMINISTRADOR ==================== -->
+        <section id="sec-superadmin" class="seccion hidden space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">🛡️ Panel Superadministrador — Respaldo y Cierre Anual</h2>
+            <p class="text-sm text-slate-500">Exclusivo para validación, entrega de archivos al jardín y reinicio de año escolar.</p>
+          </div>
 
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg text-slate-800">Paso 1: Descargar Carpeta Completa (.ZIP)</h3>
+            <p class="text-xs text-slate-600">Empaqueta en un solo archivo descargable el <strong>Excel consolidado</strong> (Estudiantes, Pagos, Gastos, Tarifas, Seguimientos y Asistencia) y <strong>todos los PDFs</strong> organizados por carpeta. <strong>Esta acción NO borra ningún dato.</strong></p>
+            <button id="btnDescargarZip" onclick="descargarRespaldoAnualZIP()" class="px-6 py-3 rounded-xl bg-primary text-white text-sm font-bold shadow-sm hover:opacity-95">📦 1. Descargar Respaldo Completo (.ZIP)</button>
+            <p id="estadoRespaldoZip" class="text-xs font-semibold text-slate-500"></p>
+          </div>
+
+          <div class="bg-rose-50/60 p-6 rounded-2xl border border-rose-200 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg text-rose-800">Paso 2: Cierre y Reinicio de Año Escolar</h3>
+            <p class="text-xs text-rose-700">Solo se habilita después de completar el Paso 1. Limpia pagos, gastos, asistencia, mensajes, seguimientos, circulares, proyectos e informes del año que termina. <strong>Conserva intactos a todos los alumnos, padres y maestras</strong> para que solo actualicen datos el siguiente año.</p>
+            <button id="btnEjecutarCierre" onclick="ejecutarCierreAnual()" disabled class="px-6 py-3 rounded-xl bg-rose-600 disabled:opacity-40 text-white text-sm font-bold shadow-sm">🧹 2. Ejecutar Cierre de Año (Conservar Alumnos)</button>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -843,6 +864,7 @@
       document.querySelectorAll('.solo-admin').forEach(el => el.style.display = rol === 'Directora' ? '' : 'none');
       document.querySelectorAll('.solo-docente').forEach(el => el.style.display = (rol === 'Directora' || rol === 'Docente') ? '' : 'none');
       llenarSelectsCursosDocente();
+      if (typeof verificarAccesoSuperadmin === 'function') verificarAccesoSuperadmin();
     }
 
     function mostrarSeccion(id) { document.querySelectorAll('.seccion').forEach(s => s.classList.add('hidden')); document.getElementById('sec-' + id).classList.remove('hidden'); document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); document.querySelector(`.nav-btn[data-sec="${id}"]`)?.classList.add('active'); }
@@ -1258,5 +1280,6 @@
   <script src="acuarela-bloque-a.js"></script>
   <script src="acuarela-bloque-b.js"></script>
   <script src="acuarela-bloque-c.js"></script>
+  <script src="acuarela-bloque-d.js"></script>
 </body>
 </html>
