@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OK-Kinder | Plataforma de Gestión para Jardines</title>
+  <title>Jardín Infantil Acuarela</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0284C7">
   <link rel="icon" type="image/png" href="./icon-512.png">
@@ -38,10 +38,10 @@
   <div id="pantallaLogin" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-sky-50 via-white to-amber-50">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200 p-8 space-y-6">
       <div class="text-center space-y-2">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center font-heading font-black text-3xl shadow-md">OK</div>
-        <h1 class="text-2xl font-extrabold text-slate-800">OK-Kinder</h1>
-        <p class="text-sm text-slate-500">Acceso para Directora, Docentes y Familiares</p>
-      </div>
+        <img id="logoLoginAcuarela" src="logo-sede-1.png" alt="Jardín Infantil Acuarela" class="w-24 h-24 mx-auto rounded-2xl object-contain bg-white p-1 shadow-md border">
+     <h1 class="text-2xl font-extrabold text-slate-800">Jardín Infantil Acuarela</h1>
+     <p id="subtituloSedeLogin" class="text-sm text-slate-500">Acceso para Directora, Docentes y Familiares</p>
+        </div>
       <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-sm font-bold">
         <button id="tabIngresar" onclick="cambiarModoAuth('login')" class="py-2 rounded-lg bg-white text-slate-800 shadow-sm">Iniciar Sesión</button>
         <button id="tabRegistro" onclick="cambiarModoAuth('registro')" class="py-2 rounded-lg text-slate-500">Crear Cuenta</button>
@@ -79,8 +79,9 @@
     <!-- MENÚ LATERAL -->
     <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col shrink-0">
       <div class="p-5 flex flex-col items-center border-b border-slate-100">
-        <div class="w-14 h-14 rounded-2xl bg-primary text-white flex items-center justify-center font-heading font-black text-2xl shadow-sm">OK</div>
-        <h1 class="font-heading font-extrabold text-lg text-slate-800 mt-2">OK-Kinder</h1>
+        <img id="logo-jardin-header" src="logo-sede-1.png" alt="Logo Acuarela" class="w-20 h-20 rounded-2xl object-contain bg-white p-1 border shadow-sm">
+     <h1 class="font-heading font-extrabold text-base text-slate-800 mt-2 text-center">Jardín Infantil Acuarela</h1>
+     <p id="nombre-sede-header" class="text-[11px] font-bold text-primary text-center"></p>
       </div>
 
       <div class="p-3">
@@ -1364,5 +1365,19 @@
   <script src="acuarela-mejoras.js"></script>
   <script src="acuarela-certificados.js"></script>
   <script src="acuarela-pro.js"></script>
+  <script>
+  (function () {
+    const logo = localStorage.getItem('acuarela_sede_logo') || 'logo-sede-1.png';
+    const sede = localStorage.getItem('acuarela_sede_nombre') || 'Construyendo Sueños';
+    const imgLogin = document.getElementById('logoLoginAcuarela');
+    const imgHeader = document.getElementById('logo-jardin-header');
+    const txtSede = document.getElementById('nombre-sede-header');
+    const subLogin = document.getElementById('subtituloSedeLogin');
+    if (imgLogin) imgLogin.src = logo;
+    if (imgHeader) imgHeader.src = logo;
+    if (txtSede) txtSede.textContent = sede;
+    if (subLogin) subLogin.textContent = 'Sede: ' + sede;
+  })();
+</script>
 </body>
 </html>
