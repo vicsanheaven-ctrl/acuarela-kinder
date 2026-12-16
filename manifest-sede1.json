@@ -1,15 +1,17 @@
 {
   "name": "Acuarela - Construyendo Sueños",
   "short_name": "Acuarela S1",
-  "start_url": "./sede1.html",
+  "start_url": "./index.html?sede=1",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#FFFDF8",
   "theme_color": "#2553A6",
   "icons": [
     {
-      "src": "logo-sede-1.png",
+      "src": "./logo-sede-1.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
