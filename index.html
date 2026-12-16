@@ -221,6 +221,14 @@
               <div class="sm:col-span-4 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">+ Registrar Gasto</button></div>
             </form>
             <div id="listaGastosDash" class="divide-y divide-slate-100 text-sm"></div>
+            <div id="filtros-directora" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+  <select id="filtro-sede" onchange="actualizarVistaDirectora()">
+    <option value="TODAS">🏫 Ambas Sedes</option>
+    <!-- Se llena dinámicamente con kinder_sedes -->
+  </select>
+  <label>Desde: <input type="month" id="filtro-mes-inicio" onchange="actualizarVistaDirectora()"></label>
+  <label>Hasta: <input type="month" id="filtro-mes-fin" onchange="actualizarVistaDirectora()"></label>
+</div>
           </div>
         </section>
 
@@ -1152,5 +1160,6 @@
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
     }
   </script>
+  <script src="acuarela-bloque-a.js"></script>
 </body>
 </html>
