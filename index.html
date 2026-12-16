@@ -16,10 +16,11 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
-  --color-primario: #2563eb;   /* Cambiar al color principal del logo */
-  --color-secundario: #f59e0b; /* Cambiar al color de acento */
-  --nombre-jardin: "Jardín Infantil Acuarela";
-}
+      --primary: #2563eb;          /* Color principal del logo */
+      --color-secundario: #f59e0b; /* Color de acento */
+      --bg: #f8fafc;
+      --text: #1e293b;
+    }
     body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); }
     h1, h2, h3, .font-heading { font-family: 'Nunito', sans-serif; }
     .bg-primary { background-color: var(--primary); }
@@ -188,6 +189,23 @@
             </div>
             <button onclick="mostrarSeccion('alertas')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">⚙️ Configurar mora y alertas</button>
           </div>
+          <!-- FILTROS MULTI-SEDE Y RANGO DE MESES -->
+          <div id="filtros-directora" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Sede:</label>
+              <select id="filtro-sede" onchange="renderDashboardDirectora()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold bg-slate-50">
+                <option value="TODAS">🏫 Ambas Sedes</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Desde:</label>
+              <input type="month" id="filtro-mes-inicio" onchange="renderDashboardDirectora()" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">Hasta:</label>
+              <input type="month" id="filtro-mes-fin" onchange="renderDashboardDirectora()" class="border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs">
+            </div>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white p-5 rounded-2xl border shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Ingresos</p><p id="dashIngresos" class="text-2xl font-heading font-black text-emerald-600 mt-1">$0</p></div>
             <div class="bg-white p-5 rounded-2xl border shadow-sm"><p class="text-xs font-bold uppercase text-slate-400">Gastos</p><p id="dashGastos" class="text-2xl font-heading font-black text-rose-600 mt-1">$0</p></div>
@@ -221,14 +239,7 @@
               <div class="sm:col-span-4 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">+ Registrar Gasto</button></div>
             </form>
             <div id="listaGastosDash" class="divide-y divide-slate-100 text-sm"></div>
-            <div id="filtros-directora" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
-  <select id="filtro-sede" onchange="actualizarVistaDirectora()">
-    <option value="TODAS">🏫 Ambas Sedes</option>
-    <!-- Se llena dinámicamente con kinder_sedes -->
-  </select>
-  <label>Desde: <input type="month" id="filtro-mes-inicio" onchange="actualizarVistaDirectora()"></label>
-  <label>Hasta: <input type="month" id="filtro-mes-fin" onchange="actualizarVistaDirectora()"></label>
-</div>
+     
           </div>
         </section>
 
@@ -450,12 +461,22 @@
 
           <form id="formEstudiante" onsubmit="guardarEstudiante(event)" class="hidden bg-white p-6 rounded-2xl border shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-4">
             <input type="text" id="estNombre" required placeholder="Nombre niño(a) *" class="border rounded-xl px-3 py-2 text-sm">
-            <input type="text" id="estAcudiente" required placeholder="Nombre Acudiente *" class="border rounded-xl px-3 py-2 text-sm">
-            <input type="email" id="estEmail" placeholder="Correo Acudiente" class="border rounded-xl px-3 py-2 text-sm">
-            <input type="text" id="estTelefono" placeholder="Teléfono" class="border rounded-xl px-3 py-2 text-sm">
-            <input type="text" id="estAlergias" placeholder="Alergias / Notas médicas o pedagógicas" class="border rounded-xl px-3 py-2 text-sm">
-            <input type="number" id="estPension" value="250000" placeholder="Valor Pensión COP" class="solo-admin border rounded-xl px-3 py-2 text-sm">
+            <select id="estSede" required class="border rounded-xl px-3 py-2 text-sm font-bold bg-sky-50"></select>
             <select id="estNivel" class="select-curso-docente border rounded-xl px-3 py-2 text-sm font-bold"></select>
+            <input type="text" id="estAcudiente" required placeholder="Nombre Acudiente 1 *" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="email" id="estEmail" placeholder="Gmail Acudiente 1 (Papá/Mamá)" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="email" id="estEmail2" placeholder="Gmail Acudiente 2 (Papá/Mamá)" class="border rounded-xl px-3 py-2 text-sm">
+            <input type="text" id="estTelefono" placeholder="Teléfono" class="border rounded-xl px-3 py-2 text-sm">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Fecha de Nacimiento (Cumpleaños)</label>
+              <input type="date" id="estFechaNacimiento" class="w-full border rounded-xl px-3 py-1.5 text-sm">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Fecha de Matrícula</label>
+              <input type="date" id="estFechaMatricula" class="w-full border rounded-xl px-3 py-1.5 text-sm">
+            </div>
+            <input type="text" id="estAlergias" placeholder="Alergias / Notas médicas o pedagógicas" class="sm:col-span-2 border rounded-xl px-3 py-2 text-sm">
+            <input type="number" id="estPension" value="250000" placeholder="Valor Pensión COP" class="solo-admin border rounded-xl px-3 py-2 text-sm">
             <div class="sm:col-span-3 flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-primary text-white text-xs font-bold">Guardar Alumno</button></div>
           </form>
 
@@ -984,15 +1005,32 @@
     async function toggleProcesoEst(id, campo, valor) { await db.from('kinder_estudiantes').update({ [campo]: valor }).eq('id', id); const est = estudiantes.find(x => x.id === id); if (est) est[campo] = valor; if (usuarioActual.rol === 'Directora') renderDashboardDirectora(); }
     async function guardarEstudiante(e) {
       e.preventDefault();
-      const emailAcu = document.getElementById('estEmail').value.trim().toLowerCase();
+      const emailAcu1 = document.getElementById('estEmail').value.trim().toLowerCase();
+      const emailAcu2 = document.getElementById('estEmail2').value.trim().toLowerCase();
+      const sedeId = document.getElementById('estSede').value || null;
       const { data: creado } = await db.from('kinder_estudiantes').insert([{
-        jardin_id: jardinActual.id, nombre_completo: document.getElementById('estNombre').value.trim(), nivel: document.getElementById('estNivel').value,
-        acudiente_nombre: document.getElementById('estAcudiente').value.trim(), acudiente_email: emailAcu,
-        acudiente_telefono: document.getElementById('estTelefono').value.trim(), alergias_notas: document.getElementById('estAlergias').value.trim() || 'Ninguna',
+        jardin_id: jardinActual.id,
+        sede_id: sedeId,
+        nombre_completo: document.getElementById('estNombre').value.trim(),
+        nivel: document.getElementById('estNivel').value,
+        acudiente_nombre: document.getElementById('estAcudiente').value.trim(),
+        acudiente_email: emailAcu1,
+        email_acudiente: emailAcu1,
+        email_acudiente_2: emailAcu2 || null,
+        acudiente_telefono: document.getElementById('estTelefono').value.trim(),
+        fecha_nacimiento: document.getElementById('estFechaNacimiento').value || null,
+        fecha_matricula: document.getElementById('estFechaMatricula').value || hoyISO,
+        alergias_notas: document.getElementById('estAlergias').value.trim() || 'Ninguna',
         valor_pension: Number(document.getElementById('estPension').value) || 250000
       }]).select().single();
-      if (emailAcu && creado) await db.from('kinder_usuarios').upsert([{ jardin_id: jardinActual.id, nombre_completo: creado.acudiente_nombre, email: emailAcu, telefono: creado.acudiente_telefono, rol: 'Familiar', nivel_asignado: creado.nivel, estudiante_id: creado.id }], { onConflict: 'email' });
-      e.target.reset(); document.getElementById('formEstudiante').classList.add('hidden'); mostrarToast('✅ Alumno guardado'); await recargarTodo();
+
+      if (creado) {
+        const padres = [];
+        if (emailAcu1) padres.push({ jardin_id: jardinActual.id, sede_id: sedeId, nombre_completo: creado.acudiente_nombre, email: emailAcu1, telefono: creado.acudiente_telefono, rol: 'Familiar', nivel_asignado: creado.nivel, estudiante_id: creado.id });
+        if (emailAcu2) padres.push({ jardin_id: jardinActual.id, sede_id: sedeId, nombre_completo: 'Acudiente 2 - ' + creado.nombre_completo, email: emailAcu2, telefono: creado.acudiente_telefono, rol: 'Familiar', nivel_asignado: creado.nivel, estudiante_id: creado.id });
+        if (padres.length) await db.from('kinder_usuarios').upsert(padres, { onConflict: 'email' });
+      }
+      e.target.reset(); document.getElementById('formEstudiante').classList.add('hidden'); mostrarToast('✅ Alumno y acudientes guardados'); await recargarTodo();
     }
     async function eliminarEstudiante(id) { if (!confirm('¿Eliminar alumno?')) return; await db.from('kinder_estudiantes').delete().eq('id', id); await recargarTodo(); }
 
