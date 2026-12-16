@@ -1,15 +1,17 @@
 {
   "name": "Acuarela - Sueños y Experiencias",
   "short_name": "Acuarela S2",
-  "start_url": "./sede2.html",
+  "start_url": "./index.html?sede=2",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
+  "background_color": "#FFFDF8",
   "theme_color": "#2553A6",
   "icons": [
     {
-      "src": "logo-sede-2.png",
+      "src": "./logo-sede-2.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
